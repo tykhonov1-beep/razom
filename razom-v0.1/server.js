@@ -23,14 +23,21 @@ function bcast(room){const s=JSON.stringify(state(room));for(const ws of room.pl
 let nid=1;
 wss.on('connection',ws=>{
   let room=null,me=null;
+  ws.on('pong',()=>{ws.alive=true;});
   ws.on('message',raw=>{
     let m;try{m=JSON.parse(raw);}catch{return;}
     if(m.t==='join'){
       const code=String(m.room||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(!code)return;
       room=rooms.get(code);
       if(!room){room=newRoom(code,LANGS.includes(m.lang)?m.lang:'uk');rooms.set(code,room);}
-      if(room.players.size>=2){ws.send(JSON.stringify({t:'full'}));room=null;return;}
-      me={id:nid++,name:String(m.name||'?').slice(0,16),buf:''};room.players.set(ws,me);ws.send(JSON.stringify({t:'hello',id:me.id}));
+      const tok=String(m.tok||'').slice(0,40);
+      let old=null;for(const [w,p] of room.players)if(tok&&p.tok===tok){old=w;break;}
+      if(old){me=room.players.get(old);room.players.delete(old);try{old.terminate();}catch{}me.name=String(m.name||me.name).slice(0,16);room.players.set(ws,me);}
+      else{
+        for(const [w,p] of [...room.players])if(w.readyState!==1){room.players.delete(w);}
+        if(room.players.size>=2){ws.send(JSON.stringify({t:'full'}));room=null;return;}
+        me={id:nid++,tok,name:String(m.name||'?').slice(0,16),buf:''};room.players.set(ws,me);
+      }ws.send(JSON.stringify({t:'hello',id:me.id}));
       bcast(room);
     }else if(!room)return;
     else if(m.t==='buf'){me.buf=String(m.buf||'').toLowerCase().slice(0,5);bcast(room);}
@@ -46,6 +53,7 @@ wss.on('connection',ws=>{
       bcast(room);
     }else if(m.t==='again'&&room.done){room.secret=pick(room.lang);room.guesses=[];room.done=false;room.won=false;bcast(room);}
   });
-  ws.on('close',()=>{if(!room)return;room.players.delete(ws);if(room.players.size===0)setTimeout(()=>{if(room.players.size===0)rooms.delete(room.code);},600000);else bcast(room);});
+  ws.on('close',()=>{if(!room||!room.players.has(ws))return;room.players.delete(ws);if(room.players.size===0)setTimeout(()=>{if(room.players.size===0)rooms.delete(room.code);},600000);else bcast(room);});
 });
+setInterval(()=>{for(const ws of wss.clients){if(ws.alive===false){ws.terminate();continue;}ws.alive=false;try{ws.ping();ws.send('{"t":"ping"}');}catch{}}},20000);
 srv.listen(PORT,()=>console.log('razom on',PORT));
