@@ -1,4 +1,3 @@
-aaa
 abadanka
 abadańczyk
 abadański
@@ -5235,8 +5234,6 @@ ażurek
 ażurować
 ażurowy
 ażurując
-baaaardzo
-baaardzo
 baalizm
 baasizm
 baasskap
@@ -6578,7 +6575,6 @@ bażantowaty
 bażyna
 bażynowate
 bażynowaty
-bdb
 beagle
 bean
 beanus
@@ -7543,7 +7539,6 @@ beżowy
 bhakta
 bhakti
 bhangra
-bhp
 bhutański
 biacetyl
 biada
@@ -8733,8 +8728,6 @@ bliższy
 bliżynianin
 bliżynianka
 bliżyński
-blm
-bln
 bloc
 blockbuster
 blockers
@@ -8780,7 +8773,6 @@ blondynka
 bloodhound
 bloomers
 blotka
-blp
 blubry
 blue
 bluebird
@@ -8827,7 +8819,6 @@ bluźnierczy
 bluźnierstwo
 bluźniąc
 bluźnić
-bmw
 bniec
 boa
 boazeria
@@ -9965,7 +9956,6 @@ browser
 broń
 brożek
 brożyna
-brr
 brucela
 bruceloza
 brucyna
@@ -11219,8 +11209,6 @@ bzyknięcie
 bzyknąwszy
 bzyknąć
 bzykot
-bzz
-bzzz
 bób
 bóbr
 bóg
@@ -11392,7 +11380,6 @@ błotny
 błoto
 błoń
 błoński
-błp
 błysk
 błyskając
 błyskawica
@@ -11822,7 +11809,6 @@ całusek
 całuśnica
 całuśny
 cały
-cdn
 ceber
 ceberek
 cebertyzacja
@@ -13434,7 +13420,6 @@ chryzopraz
 chryzotyl
 chryzotylowy
 chryzyna
-chrz
 chrzan
 chrzanienie
 chrzanik
@@ -14591,7 +14576,6 @@ ckliwo
 ckliwość
 ckliwszy
 ckliwy
-ckm
 ckni
 cknić
 ckniło
@@ -14615,7 +14599,6 @@ clearwater
 clematis
 clematisa
 clerk
-clg
 clinch
 clinche
 clio
@@ -14946,7 +14929,6 @@ cośkolwiek
 cośmy
 cośrodowy
 cpi
-cps
 crabrones
 crack
 cracker
@@ -14997,8 +14979,6 @@ cruzados
 cruzeir
 cruzeiro
 cruzeiros
-ctg
-ctrl
 cubiculum
 cuch
 cucha
@@ -16380,7 +16360,6 @@ czułości
 czułościowy
 czułość
 czuły
-czw
 czwarta
 czwartaczka
 czwartak
@@ -17045,10 +17024,6 @@ dbać
 dbałość
 dbały
 dca
-dcg
-dcl
-dcm
-dcn
 deal
 dealer
 dealerka
@@ -18709,9 +18684,6 @@ dizajner
 dizajnerka
 dizeza
 diżoński
-dkg
-dkl
-dkm
 dla
 dlaboga
 dlaczego
@@ -18720,7 +18692,6 @@ dlaczegożeś
 dlaczegóż
 dlatego
 dlań
-dlm
 dmie
 dmiecie
 dmiemy
@@ -21513,7 +21484,6 @@ drożyć
 drożyźniany
 drożąc
 drożże
-drr
 druciak
 drucianka
 druciany
@@ -21773,7 +21743,6 @@ drżąc
 drżąco
 drżączka
 drżączkowaty
-dst
 dual
 dualis
 dualista
@@ -22139,7 +22108,6 @@ dworzec
 dworzyszcz
 dworzyszcze
 dworów
-dwt
 dwu
 dwuacetyl
 dwuaktowy
@@ -23844,8 +23812,6 @@ dłutownica
 dłutownik
 dłutowski
 dłutując
-dłuuugi
-dłuuuugi
 dłużej
 dłużniczka
 dłużniczy
@@ -29037,8 +29003,6 @@ frotowy
 frottage
 frottola
 froufrou
-frr
-frrr
 fru
 fructidor
 fruczak
@@ -32388,7 +32352,6 @@ groźno
 groźność
 groźny
 grożąc
-grr
 gruba
 grubachny
 grubal
@@ -35290,8 +35253,6 @@ hitlerówka
 hitowy
 hiw
 hizop
-hmm
-hmmm
 hoacyn
 hobbista
 hobbistka
@@ -35690,7 +35651,6 @@ hreczka
 hreczkosiej
 hrywna
 htmlowski
-http
 huan
 huari
 hub
@@ -36343,7 +36303,6 @@ igłówka
 ihram
 ihumen
 ihumeństwo
-iii
 ijekawizm
 ikacyna
 ikacynowate
@@ -42146,9 +42105,6 @@ każolując
 każąc
 kbar
 kbit
-kbk
-kbks
-kbps
 kcal
 kciuk
 kcynianin
@@ -43519,8 +43475,6 @@ klęsłbym
 klęsłbyś
 klęsłem
 klęsłeś
-kmdr
-kmdt
 kmieciejąc
 kmiecieć
 kmiecy
@@ -46709,7 +46663,6 @@ kożuszyna
 kożuszysko
 kpach
 kpami
-kpc
 kpiarski
 kpiarstwo
 kpiarz
@@ -46722,10 +46675,7 @@ kpinkując
 kpiąc
 kpiący
 kpić
-kpk
 kpom
-kpr
-kpt
 kpy
 kpów
 kra
@@ -51773,7 +51723,6 @@ llanero
 llano
 llanos
 llanosy
-lms
 lnianka
 lnianowłosy
 lniany
@@ -52124,7 +52073,6 @@ lozański
 loża
 lożowy
 lpi
-ltd
 luandczyk
 luandka
 luandzki
@@ -55869,7 +55817,6 @@ mgliściej
 mgląc
 mgnienie
 mgnieniowy
-mgr
 mgła
 mgławica
 mgławicowość
@@ -55877,7 +55824,6 @@ mgławicowy
 mgławisko
 mgławy
 mgłowy
-mhm
 mho
 mia
 mialgia
@@ -57429,11 +57375,9 @@ miś
 miśnienka
 miśnieńczyk
 miśnieński
-mjr
 mklik
 mknąc
 mknąć
-mkw
 mlask
 mlaskając
 mlaskać
@@ -57441,7 +57385,6 @@ mlaskowy
 mlasnąwszy
 mlasnąć
 mlaszcząc
-mld
 mlecz
 mleczaj
 mleczak
@@ -57478,8 +57421,6 @@ mlewnik
 mlewo
 mleć
 mlik
-mln
-mmm
 mneme
 mnemiczny
 mnemizm
@@ -58670,7 +58611,6 @@ możność
 możny
 możylinek
 mrau
-mrn
 mrocki
 mroczanin
 mroczanka
@@ -64211,10 +64151,6 @@ nażąwszy
 nażąć
 nażłopawszy
 nażłopać
-ndm
-ndp
-ndst
-ndz
 ndżamenka
 ndżameńczyk
 ndżameński
@@ -66488,8 +66424,6 @@ nieedukowany
 nieedukujący
 nieedytowany
 nieedytujący
-nieee
-nieeee
 nieelegancja
 nieelidowany
 nieelidujący
@@ -86672,7 +86606,6 @@ oolit
 oolitowy
 oologia
 oologiczny
-ooo
 ooplazma
 oosfera
 ooskop
@@ -92602,7 +92535,6 @@ pełźliście
 pełźliśmy
 peżetka
 pfe
-pff
 pfiu
 pfu
 pfuj
@@ -93857,7 +93789,6 @@ piżmowy
 piżmowół
 piżmówka
 piżon
-pkt
 plac
 placebo
 placek
@@ -103216,10 +103147,8 @@ pożłobić
 pożłopawszy
 pożłopać
 ppanc
-ppm
 ppor
 ppoż
-ppłk
 praatom
 prababcia
 prababka
@@ -104669,7 +104598,6 @@ prośny
 proświrnik
 prożek
 prożysko
-prr
 pruchnicki
 pruderia
 pruderyjniej
@@ -109431,8 +109359,6 @@ psotnik
 psotny
 psowate
 psowaty
-pss
-pst
 pstro
 pstrok
 pstrokacieć
@@ -111159,7 +111085,6 @@ płaśnia
 płciopęd
 płciowość
 płciowy
-płd
 płeszka
 płetewka
 płetwa
@@ -111175,8 +111100,6 @@ płetwonurek
 płetwonóg
 płetwowaty
 płeć
-płk
-płn
 pło
 płocczanin
 płocczanka
@@ -111309,7 +111232,6 @@ płużny
 płużyca
 płużyć
 płużąc
-płw
 płycej
 płyciarz
 płycina
@@ -113383,7 +113305,6 @@ riuszka
 riwiera
 riwierki
 rizosfera
-rkm
 roadster
 roaming
 roamingowy
@@ -116545,7 +116466,6 @@ rożnowianin
 rożnowianka
 rożnowski
 rożny
-rtg
 rtęciawy
 rtęcica
 rtęciowy
@@ -123964,7 +123884,6 @@ spożywczy
 spożywka
 spożywszy
 spożyć
-spr
 spracowawszy
 spracować
 spragniony
@@ -125385,7 +125304,6 @@ stożkując
 stożyna
 stożyć
 stożąc
-str
 strabizm
 strabometr
 strabotomia
@@ -128995,7 +128913,6 @@ szronowy
 szrot
 szrotówek
 szryft
-szt
 sztab
 sztaba
 sztabik
@@ -130022,7 +129939,6 @@ słów
 słóweczko
 słówko
 słęp
-taaak
 tab
 tabaczany
 tabaczkowy
@@ -133356,7 +133272,6 @@ trotuarowy
 trotyl
 trotylowy
 troć
-trr
 trubadur
 trubadurski
 truchcik
@@ -134161,7 +134076,6 @@ trędownik
 trętwian
 tręzla
 tsingtao
-tss
 tsuba
 tsuga
 tsukuhara
@@ -134977,8 +134891,6 @@ tyś
 tyżeś
 tzatziki
 tzatzyki
-tzn
-tzw
 tąpać
 tąpiąc
 tąpliwość
@@ -138463,7 +138375,6 @@ utłukując
 utłukłszy
 utłuściwszy
 utłuścić
-uuu
 uwadniając
 uwadniać
 uwaga
@@ -142254,7 +142165,6 @@ wliczając
 wliczać
 wliczywszy
 wliczyć
-wlkp
 wlokąc
 wlot
 wlotowy
@@ -143314,7 +143224,6 @@ wroślowiec
 wrośniak
 wrośnięty
 wrożnik
-wrr
 wrypawszy
 wrypać
 wrysowawszy
@@ -143520,7 +143429,6 @@ wsadzarka
 wsadzać
 wsadziwszy
 wsadzić
-wsch
 wschodni
 wschodzić
 wschodząc
@@ -143600,7 +143508,6 @@ wsnuć
 wsobny
 wsoliwszy
 wsolić
-wsp
 wspak
 wspanialczuk
 wspanialej
@@ -144392,7 +144299,6 @@ wwodząc
 wwozić
 wwozowy
 wwożąc
-www
 wwóz
 wwędrowawszy
 wwędrować
@@ -149761,7 +149667,6 @@ wzeszłyby
 wzeszłybyśmy
 wzeszłyście
 wzeszłyśmy
-wzg
 wzgarda
 wzgardliwszy
 wzgardliwy
@@ -150588,7 +150493,6 @@ yuppiemu
 yuppies
 yuppim
 yuppimi
-yyy
 zaabonować
 zaabsorbować
 zaadaptować
@@ -156354,7 +156258,6 @@ zdezawuować
 zdezelowany
 zdezelować
 zdiagnozować
-zdj
 zdjąwszy
 zdjąć
 zdjęcie
@@ -156393,7 +156296,6 @@ zdoławszy
 zdołać
 zdołowawszy
 zdołować
-zdr
 zdrabniając
 zdrabniać
 zdrada
@@ -160403,7 +160305,6 @@ zżąć
 ćwir
 ćwok
 ćwokowaty
-ćśśś
 łabiszyński
 łabowski
 łabski

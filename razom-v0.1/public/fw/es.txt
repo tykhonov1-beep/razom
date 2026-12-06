@@ -7200,7 +7200,6 @@ bloqueo
 blues
 blusa
 blusón
-blv
 blíster
 boa
 boalar
@@ -10165,7 +10164,6 @@ ceñidor
 ceñir
 ceño
 ceñudo
-cfr
 cgo
 cha
 chabacanada
@@ -27811,7 +27809,6 @@ jeta
 jetar
 jetazo
 jetudo
-jhs
 jibia
 jicarazo
 jienense
@@ -38774,7 +38771,6 @@ pteridofita
 pteridofito
 pteridófito
 ptolemaico
-pts
 puar
 pubertad
 pubes
@@ -42053,7 +42049,6 @@ rutinero
 rutácea
 rutáceo
 ruñar
-rvd
 rvdo
 rábano
 rábida

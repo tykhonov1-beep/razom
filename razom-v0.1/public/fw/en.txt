@@ -2621,8 +2621,6 @@ bayou
 bazaar
 bazillion
 bazooka
-bbl
-bdrm
 beach
 beachcomber
 beachfront
@@ -3285,7 +3283,6 @@ blather
 blaze
 blazer
 blazon
-bldg
 bleach
 bleached
 bleacher
@@ -3461,7 +3458,6 @@ bluster
 blusterer
 blusterous
 blustery
-blvd
 boa
 boar
 board
@@ -3784,8 +3780,6 @@ boyish
 boyishness
 boysenberry
 bozo
-bpm
-bps
 bra
 brace
 bracelet
@@ -4067,7 +4061,6 @@ brownout
 brownstone
 browse
 browser
-brr
 bruin
 bruise
 bruiser
@@ -4350,7 +4343,6 @@ buzzard
 buzzer
 buzzkill
 buzzword
-bxs
 bye
 bygone
 bylaw
@@ -5385,7 +5377,6 @@ chew
 chewer
 chewiness
 chewy
-chg
 chge
 chi
 chiaroscuro
@@ -5502,7 +5493,6 @@ chlorine
 chloroform
 chlorophyll
 chloroplast
-chm
 choc
 chock
 chockablock
@@ -7287,9 +7277,6 @@ cozenage
 cozily
 coziness
 cozy
-cpd
-cpl
-cps
 crab
 crabbed
 crabber
@@ -7628,8 +7615,6 @@ cryptography
 crystal
 crystalline
 crystallize
-ctn
-ctr
 cub
 cubbyhole
 cube
@@ -7802,7 +7787,6 @@ cutting
 cuttlefish
 cutup
 cutworm
-cwt
 cyan
 cyanide
 cyberbully
@@ -8004,7 +7988,6 @@ dazed
 dazzle
 dazzler
 dazzling
-dbl
 dded
 dding
 deacon
@@ -9427,7 +9410,6 @@ dozen
 dozily
 dozy
 dpi
-dpt
 drab
 drabber
 drabbest
@@ -12153,7 +12135,6 @@ flowerless
 flowerpot
 flowery
 flown
-flt
 flu
 flub
 flubbed
@@ -12559,7 +12540,6 @@ foxtrotted
 foxtrotting
 foxy
 foyer
-fps
 fracas
 frack
 fractal
@@ -12790,7 +12770,6 @@ frustration
 frustum
 fry
 fryer
-ftp
 fuchsia
 fuck
 fucker
@@ -12929,7 +12908,6 @@ fuzzball
 fuzzily
 fuzziness
 fuzzy
-fwd
 fwy
 gab
 gabardine
@@ -14562,7 +14540,6 @@ haziness
 hazing
 hazmat
 hazy
-hdqrs
 head
 headache
 headband
@@ -14894,7 +14871,6 @@ hexagram
 hexameter
 hey
 heyday
-hgt
 hgwy
 hiatus
 hibachi
@@ -15022,7 +14998,6 @@ hitting
 hive
 hivemind
 hiya
-hmm
 hoagie
 hoard
 hoarder
@@ -15724,7 +15699,6 @@ ignorance
 ignorant
 ignore
 iguana
-iii
 ilea
 ileitis
 ileum
@@ -16949,7 +16923,6 @@ jaywalker
 jaywalking
 jazz
 jazzy
-jct
 jealous
 jealousy
 jean
@@ -17480,7 +17453,6 @@ kopeck
 korma
 kosher
 kowtow
-kph
 kraal
 kraut
 krill
@@ -17797,7 +17769,6 @@ lazily
 laziness
 lazy
 lazybones
-lbw
 lea
 leach
 lead
@@ -18545,7 +18516,6 @@ loyalist
 loyalties
 loyalty
 lozenge
-ltd
 luau
 lubber
 lube
@@ -19603,9 +19573,6 @@ mewl
 mews
 mezzanine
 mezzo
-mfg
-mfr
-mgr
 miasma
 mic
 mica
@@ -20018,7 +19985,6 @@ mixture
 mizzen
 mizzenmast
 mkay
-mks
 mnemonic
 mnemonically
 moan
@@ -20433,9 +20399,6 @@ mow
 mower
 moxie
 mozzarella
-mpg
-mph
-mtg
 mtge
 much
 mucilage
@@ -23064,7 +23027,6 @@ payroll
 payslip
 paywall
 payware
-pct
 pea
 peace
 peaceable
@@ -23886,8 +23848,6 @@ pizzazz
 pizzeria
 pizzicati
 pizzicato
-pkg
-pkt
 pkwy
 placard
 placate
@@ -24520,8 +24480,6 @@ powerhouse
 powerless
 powwow
 pox
-ppm
-ppr
 practicably
 practical
 practicality
@@ -25213,7 +25171,6 @@ pshaw
 psi
 psittacosis
 psoriasis
-psst
 psych
 psyche
 psychedelia
@@ -25453,8 +25410,6 @@ putz
 puzzle
 puzzlement
 puzzler
-pvt
-pwn
 pygmy
 pylon
 pylori
@@ -25945,7 +25900,6 @@ razor
 razorback
 razz
 razzmatazz
-rcpt
 reach
 reachable
 reacquire
@@ -27094,8 +27048,6 @@ royal
 royalist
 royalties
 royalty
-rpm
-rps
 rte
 rub
 rubato
@@ -27647,7 +27599,6 @@ scented
 scenting
 scentless
 scepter
-sch
 schedule
 scheduled
 scheduler
@@ -28463,7 +28414,6 @@ sheriff
 sherry
 shew
 shewn
-shh
 shiatsu
 shibboleth
 shibboleths
@@ -28638,7 +28588,6 @@ showstopper
 showstopping
 showtime
 showy
-shpt
 shrank
 shrapnel
 shred
@@ -30130,7 +30079,6 @@ spy
 spyglass
 spymaster
 spyware
-sqq
 squab
 squabble
 squabbler
@@ -30187,7 +30135,6 @@ squirt
 squish
 squishy
 sriracha
-ssh
 stab
 stabbed
 stabber
@@ -30353,7 +30300,6 @@ staunch
 staunchness
 stave
 stay
-std
 stdio
 stead
 steadfast
@@ -31809,7 +31755,6 @@ taxonomist
 taxonomy
 taxpayer
 taxpaying
-tbsp
 tea
 teabag
 teacake
@@ -32545,7 +32490,6 @@ titty
 titular
 tizz
 tizzy
-tnpk
 toad
 toadstool
 toady
@@ -33271,7 +33215,6 @@ tryptophan
 tryst
 tsarists
 tsetse
-tsp
 tsunami
 ttys
 tub
@@ -33468,7 +33411,6 @@ twofold
 twopence
 twopenny
 twosome
-twp
 tycoon
 tying
 tyke
@@ -34374,7 +34316,6 @@ vetting
 vex
 vexation
 vexatious
-vhf
 via
 viability
 viable
@@ -34444,7 +34385,6 @@ vignettist
 vigor
 vigorous
 vii
-viii
 viking
 vile
 vileness
@@ -34576,7 +34516,6 @@ vixen
 vixenish
 viz
 vizier
-vlf
 vocab
 vocable
 vocabulary
@@ -35648,7 +35587,6 @@ wound
 wove
 woven
 wow
-wpm
 wrack
 wraith
 wraiths
@@ -35729,7 +35667,6 @@ xerographic
 xerography
 xerox
 xii
-xiii
 xiv
 xix
 xor
@@ -35737,26 +35674,12 @@ xref
 xterm
 xvi
 xvii
-xviii
 xxi
 xxii
-xxiii
 xxiv
 xxix
-xxv
 xxvi
 xxvii
-xxviii
-xxx
-xxxi
-xxxii
-xxxiii
-xxxiv
-xxxix
-xxxv
-xxxvi
-xxxvii
-xxxviii
 xylem
 xylene
 xylophone
