@@ -1,15 +1,19 @@
-const http=require('http'),fs=require('fs'),path=require('path');
+const http=require('http'),fs=require('fs'),path=require('path'),zlib=require('zlib');
+const GZ=new Map();
 const {WebSocketServer}=require('ws');
 const PORT=process.env.PORT||3000;
 const LANGS=['uk','en','ru','es','pl'];
 const W={};for(const l of LANGS)W[l]=JSON.parse(fs.readFileSync(path.join(__dirname,'words',l+'.json'),'utf8'));
 for(const l of LANGS)W[l].set=new Set(W[l].valid);
-const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png'};
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.txt':'text/plain; charset=utf-8'};
 const srv=http.createServer((req,res)=>{
   let p=decodeURIComponent(req.url.split('?')[0]);if(p==='/'||p.startsWith('/p/'))p='/index.html';else if(p.startsWith('/r/'))p='/wordle.html';
   const f=path.join(__dirname,'public',path.normalize(p).replace(/^(\.\.[\/\\])+/,''));
   if(!f.startsWith(path.join(__dirname,'public'))){res.writeHead(403);return res.end();}
-  fs.readFile(f,(e,d)=>{if(e){res.writeHead(404);return res.end('not found');}res.writeHead(200,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream'});res.end(d);});
+  const ext=path.extname(f),gz=/gzip/.test(req.headers['accept-encoding']||'')&&(ext==='.txt'||ext==='.json'||ext==='.html');
+  const send=(d,enc)=>{const h={'Content-Type':MIME[ext]||'application/octet-stream'};if(enc)h['Content-Encoding']=enc;if(ext==='.txt')h['Cache-Control']='public, max-age=86400';res.writeHead(200,h);res.end(d);};
+  if(gz&&GZ.has(f))return send(GZ.get(f),'gzip');
+  fs.readFile(f,(e,d)=>{if(e){res.writeHead(404);return res.end('not found');}if(!gz)return send(d);zlib.gzip(d,(e2,z)=>{if(e2)return send(d);if(ext==='.txt')GZ.set(f,z);send(z,'gzip');});});
 });
 const wss=new WebSocketServer({server:srv});
 const rooms=new Map();const frooms=new Map();
@@ -38,7 +42,14 @@ wss.on('connection',ws=>{
       ws.send(JSON.stringify({t:'fhello',id:fme.id,st:r.st,peers:[...r.peers.values()].filter(p=>p!==fme).map(p=>({id:p.id,name:p.name}))}));
       frel({t:'fpeer',id:fme.id,name:nm,on:true});return;
     }
-    if(m.t==='fst'&&fr){if(m.st&&typeof m.st==='object'){fr.st={level:+m.st.level||1,lang:LANGS.includes(m.st.lang)?m.st.lang:'uk',found:m.st.found&&typeof m.st.found==='object'?m.st.found:{}};frel({t:'fst',st:fr.st});}return;}
+    if(m.t==='fst'&&fr){if(m.st&&typeof m.st==='object'){
+      const st={level:+m.st.level||1,lang:LANGS.includes(m.st.lang)?m.st.lang:'uk',diff:+m.st.diff||3,size:+m.st.size||3};
+      const inc=m.st.found&&typeof m.st.found==='object'?m.st.found:{};const o=fr.st;
+      const same=o&&o.level===st.level&&o.lang===st.lang&&o.diff===st.diff&&o.size===st.size;
+      st.found=same?o.found:{};
+      // first claim wins: a word already owned by someone stays theirs
+      for(const [w,by] of Object.entries(inc)){if(Object.keys(st.found).length>=600)break;const k=String(w).toLowerCase().slice(0,14);if(k.length>=3&&st.found[k]==null)st.found[k]=String(by).slice(0,40);}
+      fr.st=st;const s=JSON.stringify({t:'fst',st});for(const [w] of fr.peers)if(w.readyState===1)w.send(s);}return;}
     if(m.t==='ftr'&&fr){frel({t:'ftr',cells:Array.isArray(m.cells)?m.cells.slice(0,12):[]});return;}
     if(m.t==='frx'&&fr){frel({t:'frx',e:String(m.e||'').slice(0,4)});return;}
     if(m.t==='ping')return;
