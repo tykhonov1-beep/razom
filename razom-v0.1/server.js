@@ -6,13 +6,13 @@ const W={};for(const l of LANGS)W[l]=JSON.parse(fs.readFileSync(path.join(__dirn
 for(const l of LANGS)W[l].set=new Set(W[l].valid);
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png'};
 const srv=http.createServer((req,res)=>{
-  let p=decodeURIComponent(req.url.split('?')[0]);if(p==='/'||p.startsWith('/r/'))p='/index.html';
+  let p=decodeURIComponent(req.url.split('?')[0]);if(p==='/'||p.startsWith('/p/'))p='/index.html';else if(p.startsWith('/r/'))p='/wordle.html';
   const f=path.join(__dirname,'public',path.normalize(p).replace(/^(\.\.[\/\\])+/,''));
   if(!f.startsWith(path.join(__dirname,'public'))){res.writeHead(403);return res.end();}
   fs.readFile(f,(e,d)=>{if(e){res.writeHead(404);return res.end('not found');}res.writeHead(200,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream'});res.end(d);});
 });
 const wss=new WebSocketServer({server:srv});
-const rooms=new Map();
+const rooms=new Map();const frooms=new Map();
 function newRoom(code,lang){return{code,lang,secret:pick(lang),guesses:[],players:new Map(),done:false,won:false,max:6,wins:0};}
 function pick(lang){const a=W[lang].answers;return a[Math.floor(Math.random()*a.length)];}
 function score(g,s){const r=Array(5).fill('x'),u=s.split('');for(let i=0;i<5;i++)if(g[i]===s[i]){r[i]='g';u[i]=null;}
@@ -22,10 +22,25 @@ function state(room){return{t:'state',lang:room.lang,guesses:room.guesses,done:r
 function bcast(room){const s=JSON.stringify(state(room));for(const ws of room.players.keys())if(ws.readyState===1)ws.send(s);}
 let nid=1;
 wss.on('connection',ws=>{
-  let room=null,me=null;
+  let room=null,me=null,fr=null,fme=null;
+  const frel=(o)=>{if(!fr)return;const s=JSON.stringify(o);for(const [w] of fr.peers)if(w!==ws&&w.readyState===1)w.send(s);};
   ws.on('pong',()=>{ws.alive=true;});
   ws.on('message',raw=>{
     let m;try{m=JSON.parse(raw);}catch{return;}
+    if(m.t==='fjoin'){
+      const code=String(m.room||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(!code)return;
+      const tok=String(m.tok||'').slice(0,40),nm=String(m.name||'?').slice(0,14);
+      if(fr&&fme&&fr.code===code){fme.name=nm;frel({t:'fpeer',id:fme.id,name:nm,on:true});return;}
+      let r=frooms.get(code);if(!r){r={code,st:null,peers:new Map()};frooms.set(code,r);}
+      for(const [w,p] of [...r.peers])if(w.readyState!==1||(tok&&p.tok===tok)){r.peers.delete(w);if(w!==ws)try{w.terminate();}catch{}}
+      if(r.peers.size>=2){ws.send(JSON.stringify({t:'ffull'}));return;}
+      fr=r;fme={id:nid++,tok,name:nm};r.peers.set(ws,fme);
+      ws.send(JSON.stringify({t:'fhello',id:fme.id,st:r.st,peers:[...r.peers.values()].filter(p=>p!==fme).map(p=>({id:p.id,name:p.name}))}));
+      frel({t:'fpeer',id:fme.id,name:nm,on:true});return;
+    }
+    if(m.t==='fst'&&fr){if(m.st&&typeof m.st==='object'){fr.st={level:+m.st.level||1,lang:LANGS.includes(m.st.lang)?m.st.lang:'uk',found:m.st.found&&typeof m.st.found==='object'?m.st.found:{}};frel({t:'fst',st:fr.st});}return;}
+    if(m.t==='ftr'&&fr){frel({t:'ftr',cells:Array.isArray(m.cells)?m.cells.slice(0,12):[]});return;}
+    if(m.t==='ping')return;
     if(m.t==='join'){
       const code=String(m.room||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(!code)return;
       room=rooms.get(code);
@@ -53,7 +68,8 @@ wss.on('connection',ws=>{
       bcast(room);
     }else if(m.t==='again'&&room.done){room.secret=pick(room.lang);room.guesses=[];room.done=false;room.won=false;bcast(room);}
   });
-  ws.on('close',()=>{if(!room||!room.players.has(ws))return;room.players.delete(ws);if(room.players.size===0)setTimeout(()=>{if(room.players.size===0)rooms.delete(room.code);},600000);else bcast(room);});
+  ws.on('close',()=>{if(fr&&fr.peers.has(ws)){fr.peers.delete(ws);frel({t:'fpeer',id:fme.id,on:false});if(fr.peers.size===0){const x=fr;setTimeout(()=>{if(x.peers.size===0)frooms.delete(x.code);},3600000);}}
+  if(!room||!room.players.has(ws))return;room.players.delete(ws);if(room.players.size===0)setTimeout(()=>{if(room.players.size===0)rooms.delete(room.code);},600000);else bcast(room);});
 });
 setInterval(()=>{for(const ws of wss.clients){if(ws.alive===false){ws.terminate();continue;}ws.alive=false;try{ws.ping();ws.send('{"t":"ping"}');}catch{}}},20000);
 srv.listen(PORT,()=>console.log('razom on',PORT));
