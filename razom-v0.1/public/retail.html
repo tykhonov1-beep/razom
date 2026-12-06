@@ -2,121 +2,196 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Retail Rush</title><meta name="theme-color" content="#14161f">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-body{margin:0;background:#14161f;color:#e8eaf3;font-family:-apple-system,system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)}
-#app{max-width:480px;margin:0 auto;padding:10px 0}
-h1{margin:6px 0;font-size:22px}
-.top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px}
-.bar{height:8px;background:#262b3d;border-radius:5px;overflow:hidden;margin:4px 0}
-.bar i{display:block;height:100%;background:#4c6fff;transition:width .1s}
-.zone{background:#1d2133;border:2px solid #2b3150;border-radius:14px;padding:10px;margin:8px 0;cursor:pointer;min-height:92px}
-.zone.sel{border-color:#ffb020}
-.zone h3{margin:0 0 4px;font-size:15px;display:flex;justify-content:space-between}
-.staff{display:inline-block;font-size:30px;margin:2px 4px;padding:2px 6px;border-radius:10px;background:#2a3047;border:2px solid transparent}
-.staff.sel{border-color:#ffb020;background:#3a3350}
-.stat{font-size:13px;color:#aeb4cc}
-.q{font-size:20px;letter-spacing:-2px;min-height:26px;word-break:break-all}
-#ev{min-height:22px;color:#ffb020;font-weight:700;text-align:center;font-size:15px}
-button{border:0;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700;background:#4c6fff;color:#fff;cursor:pointer}
-button.g{background:#2a3047}button:disabled{opacity:.4}
-.card{background:#1d2133;border-radius:14px;padding:14px;margin:10px 0}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
-.hint{font-size:13px;color:#aeb4cc;line-height:1.4}
-.stars{font-size:34px;text-align:center}
-.red{color:#ff6b6b}.grn{color:#5ee08a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+body{margin:0;background:#14161f;color:#e8eaf3;font-family:-apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow-x:hidden}
+#app{max-width:440px;margin:0 auto;padding:6px 8px}
+.top{display:flex;justify-content:space-between;font-weight:700;font-size:15px;padding:2px 2px 4px}
+canvas{width:100%;display:block;border-radius:14px;background:#1b1f30;touch-action:none}
+#bar{display:flex;gap:6px;margin:6px 0;align-items:center}
+.chip{flex:1;background:#2a3047;border:2px solid transparent;border-radius:12px;padding:8px 4px;text-align:center;font-size:13px}
+.chip.sel{border-color:#ffb020;background:#3a3350}
+#msg{min-height:20px;text-align:center;font-size:14px;color:#ffb020;font-weight:700}
+#tasks{font-size:13px;color:#aeb4cc;text-align:center;min-height:18px}
+button{border:0;border-radius:12px;padding:12px 14px;font-size:16px;font-weight:700;background:#4c6fff;color:#fff;cursor:pointer}
+button.g{background:#2a3047}button.r{background:#d64545}button.ok{background:#2e9e5b}
+.ov{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:10;padding:12px}
+.pn{background:#1d2133;border-radius:18px;padding:16px;width:100%;max-width:420px;max-height:92vh;overflow:auto}
+.big{font-size:84px;text-align:center;line-height:1.1}
+.lbl{background:#f4f1e6;color:#222;border-radius:8px;padding:10px;text-align:center;font-weight:700;font-size:17px;margin:8px 0}
+.row{display:flex;gap:8px;margin:8px 0}.row>*{flex:1}
+.hint{font-size:13px;color:#aeb4cc;line-height:1.4;text-align:center}
+.scale{background:#0c0f18;border-radius:10px;padding:10px;text-align:center;font:700 34px ui-monospace,monospace;color:#5ee08a;margin:8px 0}
+.item{background:#2a3047;border-radius:10px;padding:10px;margin:6px 0}
+.red{color:#ff6b6b}.grn{color:#5ee08a}h2{margin:4px 0 8px;font-size:20px;text-align:center}
 </style></head><body><div id="app"></div>
 <script>
 const $=id=>document.getElementById(id);
-const T={uk:{title:'Retail Rush',sub:'Врятуй зміну! Став людей туди, де зараз гаряче.',start:'Почати зміну',shift:'Зміна',left:'Залишилось',kassa:'Каса',hall:'Зал',sklad:'Склад',queue:'Черга',shelf:'Полиця',back:'Підсобка',dock:'Розвантаження',lost:'Втрачено',wo:'Списання',money:'Виручка',goal:'Ціль',rush:'⚡ Пік покупців!',truck:'🚚 Приїхала фура!',sick:'🤒 Хтось пішов на лікарняний',tip:'Торкнись працівника, потім зони. Дивись на червоні показники.',res:'Підсумок зміни',next:'Далі',retry:'Ще раз',shop:'Покращення',buy:'Купити',cash:'Гроші',up1:'Швидка каса',up2:'Більша полиця',up3:'Сканер: клієнти терплячіші',up4:'4-й співробітник',done:'Вітаю! Ти пройшов усі зміни',reset:'Почати спочатку',sold:'Обслужено',lang:'RU'},
-ru:{title:'Retail Rush',sub:'Спаси смену! Ставь людей туда, где сейчас горячо.',start:'Начать смену',shift:'Смена',left:'Осталось',kassa:'Касса',hall:'Зал',sklad:'Склад',queue:'Очередь',shelf:'Полка',back:'Подсобка',dock:'Разгрузка',lost:'Потеряно',wo:'Списания',money:'Выручка',goal:'Цель',rush:'⚡ Пик покупателей!',truck:'🚚 Приехала фура!',sick:'🤒 Кто-то ушёл на больничный',tip:'Коснись сотрудника, потом зоны. Следи за красными показателями.',res:'Итог смены',next:'Дальше',retry:'Ещё раз',shop:'Улучшения',buy:'Купить',cash:'Деньги',up1:'Быстрая касса',up2:'Больше полка',up3:'Сканер: клиенты терпеливее',up4:'4-й сотрудник',done:'Поздравляю! Все смены пройдены',reset:'Начать сначала',sold:'Обслужено',lang:'UK'}};
-let lang=localStorage.rr_lang||((navigator.language||'').startsWith('uk')?'uk':'ru');
-const t=k=>T[lang][k];
-let S;try{S=JSON.parse(localStorage.rr_save)}catch(e){}
-S=S||{lvl:1,cash:0,up:[0,0,0,0],best:{}};
-const save=()=>{try{localStorage.rr_save=JSON.stringify(S)}catch(e){}};
-const UPC=[[60,140,260],[60,140,260],[80,180,320],[400]];
-let G=null,timer=null;
-const ZN=['kassa','hall','sklad'],ZI={kassa:'🛒',hall:'🧺',sklad:'📦'};
+const W=360,H=520;
+const DEPT=[
+ {id:'veg',n:'Овочі',e:'🥬',x:8,y:200,w:112,h:90,price:9,base:.26},
+ {id:'deli',n:'Гастрономія',e:'🧀',x:124,y:200,w:112,h:90,price:14,base:.24},
+ {id:'cook',n:'Кулінарія',e:'🍲',x:240,y:200,w:112,h:90,price:16,base:.22},
+ {id:'meat',n:'М\'ясо',e:'🥩',x:8,y:300,w:112,h:90,price:22,base:.22},
+ {id:'bake',n:'Кондитерка',e:'🥐',x:124,y:300,w:112,h:90,price:11,base:.24}];
+const PT={ramp:{x:180,y:50,r:34},store:{x:62,y:140,r:30},wo:{x:300,y:140,r:30},scale:{x:100,y:222,r:20},tsd:{x:216,y:222,r:20}};
+let S=JSON.parse(localStorage.rr2||'null')||{best:0,runs:0};
+const sv=()=>{try{localStorage.rr2=JSON.stringify(S)}catch(e){}};
+let G=null,raf=null,last=0,cv,ctx;
+const NPCE=['🧑‍🍳','👩‍🍳','🧑‍🔧'];
 
-function lvlCfg(l){return{dur:90,rate:0.4+l*0.07,goal:Math.round(200+l*25),price:[8,16],events:l>=2?1+(l>3?1:0)+(l>6?1:0):0,trucks:1+(l>4?1:0)}}
+function menu(){cancelAnimationFrame(raf);G=null;
+ $('app').innerHTML=`<div class="top"><span>🏪 Retail Rush</span><span>Рекорд: ${S.best}</span></div>
+ <div class="pn" style="margin:8px 0"><h2>Твоя зміна: 3 хвилини</h2>
+ <div class="hint" style="text-align:left;font-size:14px">
+ 🧑‍💼 <b>Ти</b> ходиш по карті: торкнись точки, куди йти.<br>
+ 👥 <b>3 співробітники</b> обслуговують відділи. Торкни співробітника внизу, потім відділ — він піде туди.<br>
+ 🍲 Обід — пік у кулінарії, там потрібні люди, а на м'ясі можна забрати.<br>
+ 🚚 <b>Рампа</b>: прийми машину, відхили зіпсоване.<br>
+ 📦 Полиця порожніє (червоне ❗): забери ящик зі <b>складу</b> і віднеси у відділ.<br>
+ ⚖️ <b>Ваги</b>: тара пакета → товар → етикетка.<br>
+ 🗑 <b>Списання</b>: перевір якість і строк придатності.<br>
+ 📟 <b>ТСД у гастрономії</b>: знижка за строком (3 дні −15%, 2 дні −40%, 1 день −60%, сьогодні — списати).</div>
+ <button style="width:100%;margin-top:12px" onclick="start()">Почати зміну</button></div>`}
 
-function menu(){clearInterval(timer);G=null;
- $('app').innerHTML=`<div class="top"><h1>🏪 ${t('title')}</h1><button class="g" onclick="setLang()">${t('lang')}</button></div>
- <div class="card"><div class="hint">${t('sub')}</div><div class="hint" style="margin-top:6px">${t('tip')}</div></div>
- <div class="card"><div class="row"><b>${t('shift')} ${Math.min(S.lvl,10)}/10</b><span>💰 ${S.cash}</span></div>
- ${S.lvl>10?`<div class="stars">🏆</div><div class="hint">${t('done')}</div><button onclick="resetAll()">${t('reset')}</button>`:`<button onclick="startShift()" style="width:100%">${t('start')}</button>`}</div>
- ${shopHtml()}`}
-function setLang(){lang=lang==='uk'?'ru':'uk';localStorage.rr_lang=lang;menu()}
-function resetAll(){S={lvl:1,cash:0,up:[0,0,0,0],best:{}};save();menu()}
-function shopHtml(){const n=['up1','up2','up3','up4'];let h=`<div class="card"><b>${t('shop')}</b>`;
- n.forEach((k,i)=>{const lv=S.up[i],c=UPC[i][lv];h+=`<div class="row"><span>${t(k)} <span class="hint">(${lv}/${UPC[i].length})</span></span><button ${c===undefined||S.cash<c?'disabled':''} onclick="buy(${i})">${c===undefined?'MAX':t('buy')+' '+c}</button></div>`});
- return h+'</div>'}
-function buy(i){const c=UPC[i][S.up[i]];if(c===undefined||S.cash<c)return;S.cash-=c;S.up[i]++;save();menu()}
+function start(){
+ G={t:180,money:0,lost:0,pen:0,okTasks:0,badTasks:0,served:0,
+  d:{},stock:5,msg:'',msgT:0,tasks:[],sel:null,panel:null,pickT:false,
+  p:{x:180,y:110,tx:180,ty:110,carry:0},
+  npc:[{x:180,y:430,tx:64,ty:276,d:'veg'},{x:180,y:430,tx:180,ty:276,d:'deli'},{x:180,y:430,tx:296,ty:276,d:'cook'}],
+  next:{truck:12,wo:8,scale:10,tsd:20,rush:45},rush:null};
+ DEPT.forEach(d=>G.d[d.id]={s:60,w:0,staff:0});
+ $('app').innerHTML=`<div class="top"><span id="hT"></span><span id="hM"></span><span id="hS"></span></div>
+ <canvas id="cv" width="${W*2}" height="${H*2}"></canvas><div id="msg"></div><div id="tasks"></div><div id="bar"></div>`;
+ cv=$('cv');ctx=cv.getContext('2d');ctx.scale(2,2);
+ cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();tap((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)});
+ drawBar();last=performance.now();raf=requestAnimationFrame(loop)}
 
-function startShift(){
- const c=lvlCfg(S.lvl),nst=S.up[3]?4:3,cap=8+S.up[1]*3;
- G={c,t:c.dur,staff:Array.from({length:nst},(_,i)=>({z:['kassa','hall','sklad'][i%3]})),
-  sel:null,queue:[],shelf:cap*0.7,cap,back:10,dock:0,dockAge:0,money:0,served:0,lost:0,wo:0,accKassa:0,accHall:0,accSklad:0,
-  patience:14+S.up[2]*5,serveT:1.7-S.up[0]*0.3,ev:'',evT:0,rush:0,
-  evTimes:[],trucks:[]};
- for(let i=0;i<c.events;i++)G.evTimes.push(15+Math.random()*60);
- for(let i=0;i<c.trucks;i++)G.trucks.push(10+i*35+Math.random()*20);
- render();clearInterval(timer);timer=setInterval(tick,100)}
+function drawBar(){$('bar').innerHTML=G.npc.map((n,i)=>`<div class="chip ${G.sel===i?'sel':''}" onpointerdown="selNpc(${i})">${NPCE[i]}<br>${DEPT.find(d=>d.id===n.d).n}</div>`).join('')}
+function selNpc(i){G.sel=G.sel===i?null:i;drawBar()}
+function say(m){G.msg=m;G.msgT=3.5}
 
-function cnt(z){return G.staff.filter(s=>s.z===z).length}
-function tick(){const dt=.1;G.t-=dt;
- // events
- G.evTimes=G.evTimes.filter(x=>{if(90-G.t>=x){if(Math.random()<.7){G.rush=8;msg(t('rush'))}else{const s=G.staff.find(s=>s.z!=='kassa');if(G.staff.length>2){G.sick=G.staff.pop();G.sickT=10;msg(t('sick'))}else G.rush=8}return false}return true});
- G.trucks=G.trucks.filter(x=>{if(90-G.t>=x){G.dock+=4;G.dockAge=G.dockAge||0.01;msg(t('truck'));return false}return true});
- if(G.sick){G.sickT-=dt;if(G.sickT<=0){G.staff.push({z:'sklad'});G.sick=null}}
- if(G.evT>0){G.evT-=dt;if(G.evT<=0)G.ev=''}
- if(G.rush>0)G.rush-=dt;
- // arrivals
- const rate=G.c.rate*(G.rush>0?2.2:1);
- if(Math.random()<rate*dt){if(G.shelf>=1){G.shelf-=1;G.queue.push(G.patience)}else G.lost++}
- // queue patience
- G.queue=G.queue.map(p=>p-dt).filter(p=>{if(p<=0){G.lost++;return false}return true});
- // kassa
- G.accKassa+=cnt('kassa')*dt/G.serveT;
- while(G.accKassa>=1){G.accKassa-=1;if(G.queue.length){G.queue.shift();G.served++;G.money+=G.c.price[0]+Math.floor(Math.random()*(G.c.price[1]-G.c.price[0]+1))}else{G.accKassa=0;break}}
- // hall: move back->shelf
- G.accHall+=cnt('hall')*dt/1.2;
- while(G.accHall>=1){G.accHall-=1;if(G.back>=1&&G.shelf<G.cap){G.back-=1;G.shelf+=1}else{G.accHall=0;break}}
- // sklad: unload dock -> back
- G.accSklad+=cnt('sklad')*dt/2.5;
- while(G.accSklad>=1){G.accSklad-=1;if(G.dock>=1){G.dock-=1;G.back+=4}else{G.accSklad=0;break}}
- if(G.dock>0){G.dockAge+=dt;if(G.dockAge>22){G.wo+=G.dock;G.dock=0;G.dockAge=0}}else G.dockAge=0;
- G.back=Math.min(G.back,30);
- if(G.t<=0){end();return}
- render()}
-function msg(m){G.ev=m;G.evT=3}
+function tap(x,y){if(G.panel)return;
+ if(G.sel!==null){const d=DEPT.find(d=>x>d.x&&x<d.x+d.w&&y>d.y&&y<d.y+d.h);
+  if(d){const n=G.npc[G.sel];n.d=d.id;n.tx=d.x+d.w/2+(G.sel-1)*20;n.ty=d.y+d.h-14;G.sel=null;drawBar();return}}
+ G.p.tx=Math.max(14,Math.min(W-14,x));G.p.ty=Math.max(14,Math.min(H-14,y))}
 
-function selStaff(i){G.sel=G.sel===i?null:i;render()}
-function toZone(z){if(G.sel!==null&&G.staff[G.sel]){G.staff[G.sel].z=z;G.sel=null;render()}}
+const taskAt=k=>G.tasks.find(t=>t.k===k);
+function addTask(k,ttl){if(!taskAt(k))G.tasks.push({k,t:ttl,tot:ttl})}
+function rmTask(k){G.tasks=G.tasks.filter(t=>t.k!==k)}
+const TN={ramp:'рампа',wo:'списання',scale:'ваги',tsd:'ТСД'};
 
-function render(){
- const z={kassa:[],hall:[],sklad:[]};G.staff.forEach((s,i)=>z[s.z].push(`<span class="staff ${G.sel===i?'sel':''}" onpointerdown="event.stopPropagation();selStaff(${i})">${['🧑‍💼','👩‍💼','🧑‍🔧','👨‍💼'][i]}</span>`));
- const goalP=Math.min(100,G.money/G.c.goal*100);
- const info={kassa:`${t('queue')}: <span class="q ${G.queue.length>6?'red':''}">${'🙂'.repeat(Math.min(G.queue.length,18))||'—'}</span>`,
-  hall:`${t('shelf')}: ${Math.floor(G.shelf)}/${G.cap} <div class="bar"><i style="width:${G.shelf/G.cap*100}%;background:${G.shelf<2?'#ff6b6b':'#4c6fff'}"></i></div>`,
-  sklad:`${t('dock')}: <b class="${G.dock>0?'red':''}">${G.dock}📦</b> · ${t('back')}: ${Math.floor(G.back)}`};
- $('app').innerHTML=`<div class="top"><span>${t('shift')} ${S.lvl}</span><span>⏱ ${Math.ceil(G.t)}</span><span>💰 ${G.money}/${G.c.goal}</span></div>
- <div class="bar"><i style="width:${goalP}%;background:#5ee08a"></i></div><div id="ev">${G.ev||'&nbsp;'}</div>
- ${ZN.map(k=>`<div class="zone ${G.sel!==null?'sel':''}" onpointerdown="toZone('${k}')"><h3><span>${ZI[k]} ${t(k)}</span><span class="stat">${z[k].length}</span></h3><div>${z[k].join('')}</div><div class="stat">${info[k]}</div></div>`).join('')}
- <div class="stat" style="text-align:center">${t('sold')}: ${G.served} · ${t('lost')}: <span class="red">${G.lost}</span> · ${t('wo')}: <span class="red">${G.wo}</span></div>`}
+function loop(ts){const dt=Math.min(.1,(ts-last)/1000);last=ts;if(!G)return;
+ if(!G.panel)update(dt);if(G){draw();raf=requestAnimationFrame(loop)}}
 
-function end(){clearInterval(timer);const m=G.money,goal=G.c.goal;
- const stars=m>=goal*1.5?3:m>=goal*1.2?2:m>=goal?1:0;
- const earn=Math.round(m*0.5);const win=stars>0;
- if(win){S.cash+=earn;S.lvl=Math.max(S.lvl,Math.min(11,S.lvl+1));S.best[S.lvl-1]=Math.max(S.best[S.lvl-1]||0,stars);save()}
- const lv=S.lvl;
- $('app').innerHTML=`<div class="card"><h1>${t('res')}</h1><div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
- <div class="row"><span>${t('money')}</span><b class="${win?'grn':'red'}">${m} / ${goal}</b></div>
- <div class="row"><span>${t('sold')}</span><b>${G.served}</b></div><div class="row"><span>${t('lost')}</span><b class="red">${G.lost}</b></div><div class="row"><span>${t('wo')}</span><b class="red">${G.wo}</b></div>
- ${win?`<div class="row"><span>${t('cash')}</span><b class="grn">+${earn}</b></div>`:''}</div>
- <button style="width:100%;margin:6px 0" onclick="${win&&lv<=10?'startShift()':win?'menu()':'startShift()'}">${win?(lv<=10?t('next'):'🏆'):t('retry')}</button>
- <button class="g" style="width:100%" onclick="menu()">☰</button>`;
- if(win&&S.lvl>10)save()}
+function update(dt){G.t-=dt;if(G.msgT>0)G.msgT-=dt;
+ for(const k of ['truck','wo','scale','tsd']){G.next[k]-=dt;if(G.next[k]<=0){
+  if(k==='truck'){addTask('ramp',40);G.next[k]=55;say('🚚 Приїхала машина на рампу!')}
+  if(k==='wo'){addTask('wo',45);G.next[k]=30;say('🗑 Є товар на списання')}
+  if(k==='scale'){addTask('scale',25);G.next[k]=22;say('⚖️ Покупець чекає на вагах (овочі)')}
+  if(k==='tsd'){addTask('tsd',50);G.next[k]=38;say('📟 Перевір знижки на ТСД у гастрономії')}}}
+ G.next.rush-=dt;if(G.next.rush<=0){const d=DEPT[Math.floor(Math.random()*5)];G.rush={id:d.id,t:30};G.next.rush=50;say('🔥 Пік у відділі «'+d.n+'»! Підсиль його людьми')}
+ if(G.rush){G.rush.t-=dt;if(G.rush.t<=0)G.rush=null}
+ G.tasks=G.tasks.filter(t=>{if(t.k.startsWith('r_'))return true;t.t-=dt;if(t.t<=0){G.pen+=15;G.badTasks++;say('⏰ Не встиг: '+TN[t.k]+' (−15)');return false}return true});
+ mv(G.p,150*dt);G.npc.forEach(n=>mv(n,90*dt));
+ DEPT.forEach(d=>{const s=G.d[d.id];s.staff=G.npc.filter(n=>n.d===d.id&&Math.hypot(n.x-n.tx,n.y-n.ty)<6).length;
+  const rate=d.base*(G.rush&&G.rush.id===d.id?3:1)*(s.s>0?1:.2);
+  if(Math.random()<rate*dt)s.w+=1;
+  const cap=s.s>0?s.staff*.55:0,srv=Math.min(s.w,cap*dt);
+  if(srv>0){s.w-=srv;s.s=Math.max(0,s.s-srv*2.2);G.money+=srv*d.price;G.served+=srv}
+  if(s.w>5){const l=(s.w-5)*.15*dt;s.w-=l;G.lost+=l}
+  if(s.s<=0&&s.w>0){const l=s.w*.2*dt;s.w-=l;G.lost+=l}
+  if(s.s<30)addTask('r_'+d.id,1);else rmTask('r_'+d.id)});
+ for(const k of Object.keys(PT)){const q=PT[k];if(Math.hypot(G.p.x-q.x,G.p.y-q.y)<q.r){if(interact(k))return;break}}
+ DEPT.forEach(d=>{if(G.p.carry&&G.p.x>d.x&&G.p.x<d.x+d.w&&G.p.y>d.y&&G.p.y<d.y+d.h){const s=G.d[d.id];s.s=Math.min(100,s.s+50);G.p.carry=0;G.money+=6;say('✅ «'+d.n+'» поповнено')}});
+ if(G.t<=0)end()}
+function mv(o,st){const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d<=st){o.x=o.tx;o.y=o.ty}else{o.x+=dx/d*st;o.y+=dy/d*st}}
+function interact(k){
+ if(k==='store'){if(!G.p.carry&&G.stock>0&&!G.pickT){G.p.carry=1;G.stock--;G.pickT=true;say('📦 Ящик взято — неси у відділ з ❗');setTimeout(()=>{if(G)G.pickT=false},1500)}return false}
+ if(taskAt(k)&&k!=='store'){open(k);return true}return false}
+
+function rr(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+function em(e,x,y,s){ctx.font=s+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e,x,y)}
+function tx(t,x,y,s,c){ctx.font='700 '+s+'px system-ui';ctx.fillStyle=c||'#e8eaf3';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y)}
+function ring(q,c,w){ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,7);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()}
+function draw(){ctx.clearRect(0,0,W,H);rr(0,0,W,H,0,'#1b1f30');
+ rr(8,8,W-16,84,10,'#2a2f45');tx('РАМПА',48,20,12,'#aeb4cc');em('🚚',PT.ramp.x,PT.ramp.y,34);
+ rr(8,98,108,84,10,'#33384f');tx('СКЛАД: '+G.stock+' ящ.',62,112,12,'#aeb4cc');em('📦',PT.store.x,PT.store.y+4,30);
+ rr(244,98,108,84,10,'#3d2f35');tx('СПИСАННЯ',298,112,12,'#aeb4cc');em('🗑',PT.wo.x,PT.wo.y+4,30);
+ tx('ПРОХІД',180,140,12,'#566');
+ DEPT.forEach(d=>{const s=G.d[d.id],rush=G.rush&&G.rush.id===d.id;
+  rr(d.x,d.y,d.w,d.h,10,rush?'#4a3a25':'#252b42',rush?'#ffb020':(s.s<30?'#ff6b6b':'#303656'));
+  tx(d.n,d.x+d.w/2,d.y+10,12,'#aeb4cc');em(d.e,d.x+d.w/2,d.y+42,26);
+  rr(d.x+8,d.y+d.h-12,d.w-16,6,3,'#12151f');rr(d.x+8,d.y+d.h-12,(d.w-16)*s.s/100,6,3,s.s<30?'#ff6b6b':'#4c6fff');
+  if(s.w>.5)tx('🙂'.repeat(Math.min(5,Math.round(s.w))),d.x+d.w/2,d.y+d.h-24,11);
+  if(s.s<30)tx('❗',d.x+12,d.y+10,14)});
+ rr(240,300,112,90,10,'#252b42','#303656');tx('КАСИ',296,310,12,'#aeb4cc');em('🧾',296,345,26);
+ rr(8,400,W-16,112,10,'#202538');tx('ВХІД · ЗАЛ',W/2,415,12,'#566');
+ em('⚖️',PT.scale.x,PT.scale.y,20);em('📟',PT.tsd.x,PT.tsd.y,20);
+ ['ramp','wo','scale','tsd'].forEach(k=>{const t=taskAt(k);if(t){const q=PT[k],pul=1+.12*Math.sin(performance.now()/160);ring({x:q.x,y:q.y,r:q.r*pul},'#ffb020',3);tx('❗',q.x+q.r-4,q.y-q.r+6,16);rr(q.x-18,q.y+q.r+2,36,5,2,'#12151f');rr(q.x-18,q.y+q.r+2,36*t.t/t.tot,5,2,t.t/t.tot<.3?'#ff6b6b':'#ffb020')}});
+ G.npc.forEach((n,i)=>{em(NPCE[i],n.x,n.y,22);if(G.sel===i)ring({x:n.x,y:n.y,r:16},'#ffb020',2)});
+ ctx.beginPath();ctx.arc(G.p.x,G.p.y,17,0,7);ctx.fillStyle='#ffb02055';ctx.fill();em('🧑‍💼',G.p.x,G.p.y,24);if(G.p.carry)em('📦',G.p.x+14,G.p.y-14,18);
+ if(G.p.tx!==G.p.x||G.p.ty!==G.p.y)ring({x:G.p.tx,y:G.p.ty,r:5},'#ffb020',2);
+ $('hT').textContent='⏱ '+Math.max(0,Math.ceil(G.t));$('hM').textContent='💰 '+Math.round(G.money-G.pen);$('hS').textContent='😞 '+Math.round(G.lost);
+ $('msg').textContent=G.msgT>0?G.msg:(G.rush?'🔥 Пік: '+DEPT.find(d=>d.id===G.rush.id).n:'');
+ $('tasks').textContent=G.tasks.some(t=>t.k.startsWith('r_'))?'❗ Червоний відділ: візьми ящик на складі й віднеси туди':''}
+
+function open(k){G.panel=k;rmTask(k);const ov=document.createElement('div');ov.className='ov';ov.id='ov';document.body.appendChild(ov);
+ ({ramp:pRamp,wo:pWo,scale:pScale,tsd:pTsd})[k](ov)}
+function close(good,pts,txt){const o=$('ov');if(o)o.remove();G.panel=null;
+ if(pts>0)G.money+=pts;else G.pen+=-pts;if(good===true)G.okTasks++;else G.badTasks++;if(txt)say(txt);
+ G.p.ty=G.p.y+46;G.p.tx=G.p.x;last=performance.now()}
+const D0=new Date(2026,11,6);
+const MON=['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'];
+const p2=n=>String(n).padStart(2,'0');
+const fmt=(d,t)=>t==='a'?p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear():t==='b'?p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+String(d.getFullYear()).slice(2):d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const rnd=n=>Math.floor(Math.random()*n);
+const TODAY='Сьогодні: 06.12.2026';
+
+function pRamp(ov){const kinds=[['🥛','Молоко','температура +4°C','ok'],['🥩','М\'ясо','температура +3°C','ok'],['🥩','М\'ясо','температура +11°C (норма до +6)','bad'],['🍅','Помідори','ящик цілий','ok'],['🍅','Помідори','ящик розчавлений, пліснява','bad'],['🥚','Яйця','упаковка ціла','ok'],['🥚','Яйця','упаковка пошкоджена, витікає','bad'],['🧀','Сир','строк придатності минув','bad'],['🍞','Хліб','свіжий, упаковка ціла','ok']];
+ const items=[0,1,2,3].map(()=>kinds[rnd(kinds.length)]);let i=0,good=0,bad=0;
+ const show=()=>{if(i>=4){G.stock+=good;close(bad===0,good*6-bad*14,'🚚 Машина прийнята: +'+good+' ящ. на склад');return}
+  const it=items[i];ov.innerHTML=`<div class="pn"><h2>🚚 Приймання · ${i+1}/4</h2><div class="big">${it[0]}</div><div class="lbl">${it[1]}<br><span style="font-weight:400">${it[2]}</span></div><div class="hint">Усе має бути в нормі. Зіпсоване — відхиляй.</div><div class="row"><button class="ok" id="a">✅ Прийняти</button><button class="r" id="b">❌ Відхилити</button></div></div>`;
+  const ans=a=>{if((it[3]==='ok')===a){if(a)good++}else bad++;i++;show()};$('a').onclick=()=>ans(true);$('b').onclick=()=>ans(false)};show()}
+
+function pWo(ov){const list=[];for(let i=0;i<3;i++){
+  if(rnd(2)===0){const q=[['🥛','Молоко'],['🧀','Сир'],['🥩','Фарш'],['🍞','Хліб']][rnd(4)],style=['a','b','c'][rnd(3)],days=rnd(8)-3,exp=addD(D0,days);
+   if(style==='a')list.push({e:q[0],n:q[1],l:'Виготовлено '+fmt(addD(exp,-30),'a')+'<br>Термін придатності 30 діб',bad:days<0});
+   else list.push({e:q[0],n:q[1],l:'Придатний до '+fmt(exp,style),bad:days<0})}
+  else{const bad=Math.random()<.5;list.push(bad?{e:'🤢',n:'Яблука',l:'м\'які, темні плями, запах',bad:true}:{e:'🍎',n:'Яблука',l:'тверді, чисті, без плям',bad:false})}}
+ let i=0,pts=0,err=0;
+ const show=()=>{if(i>=3){close(err===0,pts,err?'🗑 Списання: помилок '+err:'🗑 Списання без помилок');return}
+  const it=list[i];ov.innerHTML=`<div class="pn"><h2>🗑 Списання · ${i+1}/3</h2><div class="hint">${TODAY}</div><div class="big">${it.e}</div><div class="lbl">${it.n}<br><span style="font-weight:400">${it.l}</span></div><div class="row"><button class="ok" id="a">✅ Залишити</button><button class="r" id="b">🗑 Списати</button></div></div>`;
+  const ans=w=>{if(w===it.bad)pts+=10;else{err++;pts-=w?8:30}i++;show()};$('a').onclick=()=>ans(false);$('b').onclick=()=>ans(true)};show()}
+
+function pScale(ov){const P=[['🍅','Помідори 1',129],['🥒','Огірки 2',89],['🥕','Морква 3',39]],it=P[rnd(3)],g=300+rnd(700);let step=0,err=0;
+ const show=()=>{const disp=step===0?'0.002 кг':(g/1000).toFixed(3)+' кг';
+  const h=['1. На вагах пакет (2 г). Обнули: натисни «Тара»','2. Поклади товар і вибери його код','3. Роздрукуй етикетку'];
+  ov.innerHTML=`<div class="pn"><h2>⚖️ Ваги</h2><div class="hint">Покупець просить:</div><div class="big">${it[0]}</div><div class="scale">${disp}</div><div class="hint">${h[step]}</div>
+   ${step===0?'<div class="row"><button id="t">→0← ТАРА</button></div>':step===1?'<div class="row">'+P.map((p,i)=>`<button class="g" data-i="${i}">${p[0]}<br>${p[1]}</button>`).join('')+'</div>':'<div class="row"><button class="ok" id="pr">🖨 ДРУК ЕТИКЕТКИ</button></div>'}
+   <div class="hint red">${err?'Помилок: '+err:''}</div></div>`;
+  if(step===0)$('t').onclick=()=>{step=1;show()};
+  if(step===1)ov.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(P[+b.dataset.i]===it){step=2;show()}else{err++;show()}});
+  if(step===2)$('pr').onclick=()=>{close(err===0,err?12-err*8:20,'⚖️ Етикетка: '+Math.round(g/1000*it[2])+' грн')}};show()}
+
+function pTsd(ov){const items=[];for(let i=0;i<4;i++){const d=rnd(7);items.push({e:['🧀','🥓','🍗','🍖','🧈','🌭'][rnd(6)],d,exp:addD(D0,d)})}
+ let i=0,pts=0,err=0;const right=d=>d>=4?0:d===3?15:d===2?40:d===1?60:-1;
+ const show=()=>{if(i>=4){close(err===0,pts,'📟 ТСД: '+(err?'помилок '+err:'усі знижки вірні'));return}
+  const it=items[i];ov.innerHTML=`<div class="pn"><h2>📟 ТСД · позиція ${i+1}/4</h2><div class="hint">${TODAY}</div><div class="big">${it.e}</div><div class="lbl">Придатний до ${fmt(it.exp,'a')}</div>
+  <div class="item hint">4+ дні — без знижки · 3 дні — 15% · 2 дні — 40% · 1 день — 60% · сьогодні — списати</div>
+  <div class="row"><button class="g" data-v="0">Без</button><button class="g" data-v="15">−15%</button><button class="g" data-v="40">−40%</button></div><div class="row"><button class="g" data-v="60">−60%</button><button class="r" data-v="-1">🗑 Списати</button></div></div>`;
+  ov.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(+b.dataset.v===right(it.d))pts+=8;else{err++;pts-=10}i++;show()})};show()}
+
+function end(){cancelAnimationFrame(raf);const total=Math.round(G.money-G.pen),goal=1200,g=G;
+ const st=total>=goal*1.6?3:total>=goal*1.25?2:total>=goal?1:0,best=total>S.best;if(best)S.best=total;S.runs++;sv();
+ const verdict=['❌ Зміна провалена','👍 Нормально','🔥 Добре','🏆 Блискуче'][st],tips=[];
+ if(g.lost>40)tips.push('Багато покупців пішли: тримай людей там, де черги та піки.');if(g.badTasks>2)tips.push('Пропущені завдання (рампа, списання, ТСД, ваги) коштують штрафів.');if(g.pen>60)tips.push('Помилки в датах і списанні дорого коштують.');
+ G=null;
+ $('app').innerHTML=`<div class="pn" style="margin:12px 0"><h2>${verdict}</h2><div class="big" style="font-size:40px">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div>
+ <div class="item">💰 Виручка: <b>${Math.round(g.money)}</b><br>➖ Штрафи: <b class="red">${Math.round(g.pen)}</b><br><b>Разом: ${total}</b> (ціль ${goal})</div>
+ <div class="item">🙂 Обслужено: ${Math.round(g.served)}<br>😞 Втрачено покупців: <span class="red">${Math.round(g.lost)}</span><br>✅ Завдань вірно: ${g.okTasks} · ❌ з помилками/пропущено: ${g.badTasks}</div>
+ ${best?'<div class="item grn">🎉 Новий рекорд!</div>':''}${tips.map(t=>'<div class="hint" style="margin:6px 0">💡 '+t+'</div>').join('')}
+ <button style="width:100%;margin-top:8px" onclick="start()">Ще раз</button><button class="g" style="width:100%;margin-top:8px" onclick="menu()">Меню</button></div>`}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 menu();
 </script></body></html>
