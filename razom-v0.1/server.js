@@ -66,8 +66,8 @@ wss.on('connection',ws=>{
       frel({t:'fpeer',id:fme.id,name:nm,on:true});
       if(r.st&&r.st.t0==null&&r.peers.size>=2){r.st.t0=Date.now();fall({t:'fst',st:r.st,now:Date.now()});}return;
     }
-    if(m.t==='fst'&&fr){const x=m.st||{};const cfg={round:+x.round||1,lang:LANGS.includes(x.lang)?x.lang:'uk',diff:Math.min(10,Math.max(1,+x.diff||3)),size:Math.min(6,Math.max(1,+x.size||3)),tm:[1,2,3,5].includes(+x.tm)?+x.tm:3};
-      const o=fr.st;const same=o&&o.round===cfg.round&&o.lang===cfg.lang&&o.diff===cfg.diff&&o.size===cfg.size&&o.tm===cfg.tm;
+    if(m.t==='fst'&&fr){const x=m.st||{};const cfg={round:+x.round||1,lang:LANGS.includes(x.lang)?x.lang:'uk',diff:Math.min(10,Math.max(1,+x.diff||3)),size:Math.min(6,Math.max(1,+x.size||3)),tm:[1,2,3,5].includes(+x.tm)?+x.tm:3,mode:['mix','animals','food','home','nature'].includes(x.mode)?x.mode:'mix'};
+      const o=fr.st;const same=o&&o.round===cfg.round&&o.lang===cfg.lang&&o.diff===cfg.diff&&o.size===cfg.size&&o.tm===cfg.tm&&o.mode===cfg.mode;
       if(!same){fr.st={...cfg,found:{},t0:fr.peers.size>=2?Date.now():null};}fall({t:'fst',st:fr.st,now:Date.now()});return;}
     if(m.t==='fclaim'&&fr){const w=String(m.w||'').toLowerCase().replace(/[^\p{L}]/gu,'').slice(0,12);if(!w||!fr.st||fr.st.t0==null)return;
       if(fr.st.found[w]){ws.send(JSON.stringify({t:'fdup',w,by:fr.st.found[w]}));return;}
