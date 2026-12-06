@@ -40,6 +40,7 @@ wss.on('connection',ws=>{
     }
     if(m.t==='fst'&&fr){if(m.st&&typeof m.st==='object'){fr.st={level:+m.st.level||1,lang:LANGS.includes(m.st.lang)?m.st.lang:'uk',found:m.st.found&&typeof m.st.found==='object'?m.st.found:{}};frel({t:'fst',st:fr.st});}return;}
     if(m.t==='ftr'&&fr){frel({t:'ftr',cells:Array.isArray(m.cells)?m.cells.slice(0,12):[]});return;}
+    if(m.t==='frx'&&fr){frel({t:'frx',e:String(m.e||'').slice(0,4)});return;}
     if(m.t==='ping')return;
     if(m.t==='join'){
       const code=String(m.room||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(!code)return;
