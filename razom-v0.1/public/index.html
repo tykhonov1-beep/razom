@@ -35,26 +35,45 @@ main{width:100%;max-width:440px;padding:0 14px 24px;display:flex;flex-direction:
 #ov .box{background:#1f2335;border-radius:18px;padding:22px;max-width:360px;width:100%;text-align:center;line-height:1.45}
 #ov h2{margin:0 0 10px}
 a{color:#8aa4ff}
+#sp{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 35%,#2b2f5a,#14161f 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .6s,transform .6s}
+#sp.out{opacity:0;transform:scale(1.08);pointer-events:none}
+#sp .t{display:flex;gap:7px}
+#sp .t span{width:50px;height:58px;border-radius:11px;background:#eceef6;color:#1b1e2c;font-weight:800;font-size:30px;display:flex;align-items:center;justify-content:center;animation:flip .7s both}
+@keyframes flip{0%{transform:rotateX(90deg) translateY(30px);opacity:0}100%{transform:none;opacity:1}}
+#sp .s{color:#aeb4cc;font-size:16px;opacity:0;animation:fade .8s 1.1s forwards}#sp .h{color:#7e86a8;font-size:14px;opacity:0;animation:fade .8s 1.8s forwards,blink 1.6s 2.6s infinite}
+@keyframes fade{to{opacity:1}}@keyframes blink{50%{opacity:.35}}
+.c.pop{animation:pop .55s both}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.28) rotate(-4deg)}100%{transform:scale(1)}}
+#grid.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+#grid.enter{animation:enter .45s}
+@keyframes enter{from{opacity:0;transform:translateY(18px) scale(.96)}}
+#ln{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.c.bonus{animation:bonus .6s}
+@keyframes bonus{50%{background:#ffd23f;transform:scale(1.12)}}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:60}
+#bn{color:#ffd23f}
 </style></head><body>
-<header><h1 id="ttl">Слова</h1><button class="ib" id="hb">?</button><select id="lg"><option value="uk">UK</option><option value="en">EN</option><option value="ru">RU</option><option value="es">ES</option><option value="pl">PL</option></select></header>
+<header><h1 id="ttl">Слова</h1><button class="ib" id="mu">🔊</button><button class="ib" id="hb">?</button><select id="lg"><option value="uk">UK</option><option value="en">EN</option><option value="ru">RU</option><option value="es">ES</option><option value="pl">PL</option></select></header>
 <main>
 <div id="set"><label><span id="dl"></span><select id="df"></select></label><label><span id="sl"></span><select id="sz"></select></label></div>
-<div id="info"><span id="lv"></span><span id="fd"></span></div>
+<div id="info"><span id="lv"></span><span id="bn"></span><span id="fd"></span></div>
 <div id="lens"></div>
-<div id="grid"></div>
+<div id="grid"></div><canvas id="cf"></canvas>
 <div id="chips"></div>
 <div id="row"><button class="btn sec" id="bh"></button><button class="btn" id="bt"></button></div>
 <div id="co"><div id="st"></div><input id="nm" maxlength="14"><input id="lk" readonly><div style="display:flex;gap:8px"><button class="btn" id="cp"></button><button class="btn sec" id="sh"></button></div></div>
 <div style="font-size:13px"><a href="/wordle.html" id="wl"></a></div>
 </main>
 <div id="ov"><div class="box"><h2 id="oh"></h2><div id="ob"></div><br><button class="btn" id="ok" style="width:100%"></button></div></div>
+<div id="sp"><div class="t"><span>С</span><span>Л</span><span>О</span><span>В</span><span>А</span></div><div class="s" id="spt"></div><div class="h" id="sph"></div></div>
 <script>
 const T={
-uk:{dl:'Складність',sl:'Розмір поля',ttl:'Слова',lv:'Рівень',fd:'Знайдено',hint:'Підказка',tog:'Грати разом',cp:'Копіювати',cd:'Скопійовано',sh:'Поділитись',next:'Далі',solved:'Рівень пройдено!',ok:'Зрозуміло',wait:'чекаємо партнера…',on:'партнер онлайн',off:'партнер вийшов',nm:'Ваше ім\'я',alone:'Грати одному',wl:'Інша гра: слова-Wordle вдвох',rh:'Як грати',rules:'Поле розбите на слова. Проведіть пальцем по сусідніх літерах (вгору, вниз, вліво, вправо) і відпустіть — якщо слово правильне, воно зафарбується. Знайдіть усі слова. Зверху видно довжини слів, що залишились. Хочете вдвох — натисніть «Грати разом» і надішліть посилання: ви бачите, як партнер веде пальцем.',full:'У кімнаті вже двоє.'},
-en:{dl:'Difficulty',sl:'Board size',ttl:'Words',lv:'Level',fd:'Found',hint:'Hint',tog:'Play together',cp:'Copy',cd:'Copied',sh:'Share',next:'Next',solved:'Level complete!',ok:'Got it',wait:'waiting for partner…',on:'partner online',off:'partner left',nm:'Your name',alone:'Play solo',wl:'Other game: two-player Wordle',rh:'How to play',rules:'The board is split into words. Drag your finger over neighbouring letters (up, down, left, right) and let go — a correct word gets coloured. Find all words. The lengths of remaining words are shown on top. To play together tap “Play together” and send the link: you see your partner\'s finger move.',full:'The room already has two players.'},
-ru:{dl:'Сложность',sl:'Размер поля',ttl:'Слова',lv:'Уровень',fd:'Найдено',hint:'Подсказка',tog:'Играть вместе',cp:'Копировать',cd:'Скопировано',sh:'Поделиться',next:'Дальше',solved:'Уровень пройден!',ok:'Понятно',wait:'ждём партнёра…',on:'партнёр онлайн',off:'партнёр вышел',nm:'Ваше имя',alone:'Играть одному',wl:'Другая игра: слова-Wordle вдвоём',rh:'Как играть',rules:'Поле разбито на слова. Проведите пальцем по соседним буквам (вверх, вниз, влево, вправо) и отпустите — если слово верное, оно закрасится. Найдите все слова. Сверху видны длины оставшихся слов. Чтобы играть вдвоём, нажмите «Играть вместе» и отправьте ссылку: вы видите, как партнёр ведёт пальцем.',full:'В комнате уже двое.'},
-es:{dl:'Dificultad',sl:'Tamaño',ttl:'Palabras',lv:'Nivel',fd:'Halladas',hint:'Pista',tog:'Jugar juntos',cp:'Copiar',cd:'Copiado',sh:'Compartir',next:'Siguiente',solved:'¡Nivel superado!',ok:'Entendido',wait:'esperando a tu pareja…',on:'pareja en línea',off:'pareja se fue',nm:'Tu nombre',alone:'Jugar solo',wl:'Otro juego: Wordle para dos',rh:'Cómo jugar',rules:'El tablero está dividido en palabras. Desliza el dedo por letras vecinas (arriba, abajo, izquierda, derecha) y suelta: si la palabra es correcta se colorea. Encuentra todas. Arriba ves la longitud de las que faltan. Para jugar juntos pulsa «Jugar juntos» y envía el enlace: verás moverse el dedo de tu pareja.',full:'La sala ya tiene dos jugadores.'},
-pl:{dl:'Trudność',sl:'Rozmiar',ttl:'Słowa',lv:'Poziom',fd:'Znaleziono',hint:'Podpowiedź',tog:'Graj razem',cp:'Kopiuj',cd:'Skopiowano',sh:'Udostępnij',next:'Dalej',solved:'Poziom ukończony!',ok:'Jasne',wait:'czekamy na partnera…',on:'partner online',off:'partner wyszedł',nm:'Twoje imię',alone:'Graj sam',wl:'Inna gra: Wordle we dwoje',rh:'Jak grać',rules:'Plansza jest podzielona na słowa. Przesuń palcem po sąsiednich literach (góra, dół, lewo, prawo) i puść — poprawne słowo zostanie pokolorowane. Znajdź wszystkie. U góry widać długości pozostałych słów. Aby grać razem, kliknij „Graj razem” i wyślij link: widzisz, jak partner przesuwa palec.',full:'W pokoju jest już dwóch graczy.'}};
+uk:{tag:'разом, навіть коли ви далеко',tap:'торкніться, щоб почати',dl:'Складність',sl:'Розмір поля',ttl:'Слова',lv:'Рівень',fd:'Знайдено',hint:'Підказка',tog:'Грати разом',cp:'Копіювати',cd:'Скопійовано',sh:'Поділитись',next:'Далі',solved:'Рівень пройдено!',ok:'Зрозуміло',wait:'чекаємо партнера…',on:'партнер онлайн',off:'партнер вийшов',nm:'Ваше ім\'я',alone:'Грати одному',wl:'Інша гра: слова-Wordle вдвох',rh:'Як грати',rules:'Поле розбите на слова. Проведіть пальцем по сусідніх літерах (вгору, вниз, вліво, вправо) і відпустіть — якщо слово правильне, воно зафарбується. Знайдіть усі слова. Зверху видно довжини слів, що залишились. Хочете вдвох — натисніть «Грати разом» і надішліть посилання: ви бачите, як партнер веде пальцем.',full:'У кімнаті вже двоє.'},
+en:{tag:'together, even when far apart',tap:'tap to start',dl:'Difficulty',sl:'Board size',ttl:'Words',lv:'Level',fd:'Found',hint:'Hint',tog:'Play together',cp:'Copy',cd:'Copied',sh:'Share',next:'Next',solved:'Level complete!',ok:'Got it',wait:'waiting for partner…',on:'partner online',off:'partner left',nm:'Your name',alone:'Play solo',wl:'Other game: two-player Wordle',rh:'How to play',rules:'The board is split into words. Drag your finger over neighbouring letters (up, down, left, right) and let go — a correct word gets coloured. Find all words. The lengths of remaining words are shown on top. To play together tap “Play together” and send the link: you see your partner\'s finger move.',full:'The room already has two players.'},
+ru:{tag:'вместе, даже когда вы далеко',tap:'коснитесь, чтобы начать',dl:'Сложность',sl:'Размер поля',ttl:'Слова',lv:'Уровень',fd:'Найдено',hint:'Подсказка',tog:'Играть вместе',cp:'Копировать',cd:'Скопировано',sh:'Поделиться',next:'Дальше',solved:'Уровень пройден!',ok:'Понятно',wait:'ждём партнёра…',on:'партнёр онлайн',off:'партнёр вышел',nm:'Ваше имя',alone:'Играть одному',wl:'Другая игра: слова-Wordle вдвоём',rh:'Как играть',rules:'Поле разбито на слова. Проведите пальцем по соседним буквам (вверх, вниз, влево, вправо) и отпустите — если слово верное, оно закрасится. Найдите все слова. Сверху видны длины оставшихся слов. Чтобы играть вдвоём, нажмите «Играть вместе» и отправьте ссылку: вы видите, как партнёр ведёт пальцем.',full:'В комнате уже двое.'},
+es:{tag:'juntos, aunque estéis lejos',tap:'toca para empezar',dl:'Dificultad',sl:'Tamaño',ttl:'Palabras',lv:'Nivel',fd:'Halladas',hint:'Pista',tog:'Jugar juntos',cp:'Copiar',cd:'Copiado',sh:'Compartir',next:'Siguiente',solved:'¡Nivel superado!',ok:'Entendido',wait:'esperando a tu pareja…',on:'pareja en línea',off:'pareja se fue',nm:'Tu nombre',alone:'Jugar solo',wl:'Otro juego: Wordle para dos',rh:'Cómo jugar',rules:'El tablero está dividido en palabras. Desliza el dedo por letras vecinas (arriba, abajo, izquierda, derecha) y suelta: si la palabra es correcta se colorea. Encuentra todas. Arriba ves la longitud de las que faltan. Para jugar juntos pulsa «Jugar juntos» y envía el enlace: verás moverse el dedo de tu pareja.',full:'La sala ya tiene dos jugadores.'},
+pl:{tag:'razem, nawet gdy jesteście daleko',tap:'dotknij, aby zacząć',dl:'Trudność',sl:'Rozmiar',ttl:'Słowa',lv:'Poziom',fd:'Znaleziono',hint:'Podpowiedź',tog:'Graj razem',cp:'Kopiuj',cd:'Skopiowano',sh:'Udostępnij',next:'Dalej',solved:'Poziom ukończony!',ok:'Jasne',wait:'czekamy na partnera…',on:'partner online',off:'partner wyszedł',nm:'Twoje imię',alone:'Graj sam',wl:'Inna gra: Wordle we dwoje',rh:'Jak grać',rules:'Plansza jest podzielona na słowa. Przesuń palcem po sąsiednich literach (góra, dół, lewo, prawo) i puść — poprawne słowo zostanie pokolorowane. Znajdź wszystkie. U góry widać długości pozostałych słów. Aby grać razem, kliknij „Graj razem” i wyślij link: widzisz, jak partner przesuwa palec.',full:'W pokoju jest już dwóch graczy.'}};
 const $=id=>document.getElementById(id);
 const sg=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}},ss=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let lang=sg('lang','uk'); if(!T[lang])lang='uk';
@@ -65,6 +84,13 @@ let level=+sg('fw_level','1')||1;let diff=+sg('fw_d','3')||3,size=+sg('fw_s','3'
 let tok=sg('tok',null)||(()=>{const t=Math.random().toString(36).slice(2,12);ss('tok',t);return t})();
 let name=sg('name','');
 let dict=null,puz=null,found={},sel=[],ws=null,myId=0,peer=null,peerCells=[],hintsLeft=3,salt=Math.floor(Math.random()*1e9);
+let AC=null,muted=sg('mute','0')==='1',musicOn=false;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch{}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,t0,d,type,v){const a=ac();if(!a||muted)return;const o=a.createOscillator(),g=a.createGain(),T0=a.currentTime+t0;o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,T0);g.gain.linearRampToValueAtTime(v||.15,T0+.012);g.gain.exponentialRampToValueAtTime(.0001,T0+d);o.connect(g);g.connect(a.destination);o.start(T0);o.stop(T0+d+.03)}
+const NT=[262,294,330,392,440,523,587,659,784,880];
+const sfx={tick:n=>tone(NT[Math.min(n,9)],0,.13,'triangle',.11),found:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.28,'sine',.16)),bad:()=>{tone(190,0,.16,'sawtooth',.07);tone(140,.09,.2,'sawtooth',.07)},bonus:()=>{tone(988,0,.12,'sine',.14);tone(1319,.09,.28,'sine',.14)},win:()=>[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,i*.1,.45,'triangle',.16)),peer:()=>tone(660,0,.12,'sine',.07)};
+function music(){if(musicOn)return;musicOn=true;const P=[262,294,330,392,440,524,588,660];setInterval(()=>{if(muted||document.hidden)return;const f=P[Math.floor(Math.random()*P.length)];tone(f,0,2.4,'sine',.035);if(Math.random()<.4)tone(f*1.5,.35,2,'sine',.02)},1300)}
+function confetti(){const cv=$('cf'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const P=Array.from({length:110},()=>({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,c:'hsl('+Math.floor(Math.random()*360)+',85%,62%)',s:5+Math.random()*6,r:Math.random()*6}));let t=0;(function f(){x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});if(++t<110)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height)})()}
 function rng(s){let a=s>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 const SIZES=[[3,4],[4,5],[5,6],[5,7],[6,8],[7,9]];
@@ -97,23 +123,25 @@ function build(seed,n){
   const letters=Array(R*C);for(const o of words)[...o.w].forEach((ch,i)=>letters[o.cells[i]]=ch);
   return{C,R,letters,words}}
  return null}
-async function loadDict(){dict=await (await fetch('/fw/'+lang+'.json')).json()}
+let valid=new Set(),bonusN=0,bonusSeen=new Set(),popSet=new Set();
+async function loadDict(){dict=await (await fetch('/fw/'+lang+'.json')).json();valid=new Set();for(const k in dict.w)dict.w[k].forEach(w=>valid.add(w))}
 function applyLang(){const t=T[lang];document.documentElement.lang=lang;$('dl').textContent=t.dl;$('sl').textContent=t.sl;$('df').value=diff;$('sz').value=size;$('ttl').textContent=t.ttl;$('lg').value=lang;$('bh').textContent='💡 '+t.hint+' ('+hintsLeft+')';
  $('bt').textContent=coopCode?t.alone:t.tog;$('cp').textContent=t.cp;$('sh').textContent=t.sh;$('nm').placeholder=t.nm;$('wl').textContent=t.wl;$('ok').textContent=t.ok;updInfo()}
 function updInfo(){if(!puz)return;const t=T[lang];$('lv').textContent=t.lv+' '+level;const n=Object.keys(found).length;$('fd').textContent=t.fd+' '+n+'/'+puz.words.length;
  $('lens').textContent=diff>=9?'':puz.words.map((o,i)=>found[i]!=null?null:o.w.length).filter(x=>x).sort().join(' · ');
  $('chips').innerHTML=Object.keys(found).map(i=>'<span class="chip">'+puz.words[i].w+'</span>').join('');
- $('bh').textContent='💡 '+t.hint+' ('+hintsLeft+')'}
+ $('bh').textContent='💡 '+t.hint+' ('+hintsLeft+')';$('bn').textContent=bonusN?'⭐'+bonusN:''}
 const cellEls=[];
 function render(){const g=$('grid');g.style.gridTemplateColumns='repeat('+puz.C+',1fr)';g.innerHTML='';cellEls.length=0;
  const px=Math.min(g.clientWidth||340,380)-16;const cs=px/puz.C;
  puz.letters.forEach((ch,i)=>{const d=document.createElement('div');d.className='c';d.textContent=ch;d.style.fontSize=Math.round(cs*.5)+'px';g.appendChild(d);cellEls.push(d)});paint()}
 function paint(){const owner={};for(const [i,by] of Object.entries(found))puz.words[i].cells.forEach(c=>owner[c]=[+i,by]);
  cellEls.forEach((d,i)=>{let cl='c';const o=owner[i];if(o){cl+=coopCode?(o[1]===tok?' me':' pa'):' f'+(o[0]%6)}
-  if(sel.includes(i))cl+=' sel';if(peerCells.includes(i))cl+=' pt';d.className=cl});updInfo()}
+  if(sel.includes(i))cl+=' sel';if(peerCells.includes(i))cl+=' pt';if(popSet.has(i))cl+=' pop';d.className=cl});drawLine();updInfo()}
+function drawLine(){let sv=$('ln');if(!sv){sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.id='ln';G.appendChild(sv)}const pts=sel.map(i=>{const e=cellEls[i];return(e.offsetLeft+e.offsetWidth/2)+','+(e.offsetTop+e.offsetHeight/2)}).join(' ');sv.innerHTML=sel.length>1?'<polyline points="'+pts+'" fill="none" stroke="#ff9f1c" stroke-opacity=".75" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>':''}
 function newPuzzle(){
  const seed=coopCode?hash(coopCode+'|'+lang+'|'+level+'|'+diff+'|'+size):(salt+level*7919+hash(lang)+diff*131+size*17)>>>0;
- puz=build(seed,level);if(!puz){salt++;return newPuzzle()}found={};sel=[];hintsLeft=Math.max(1,4-Math.floor(diff/3));render()}
+ puz=build(seed,level);if(!puz){salt++;return newPuzzle()}found={};sel=[];bonusN=0;bonusSeen=new Set();popSet=new Set();hintsLeft=Math.max(1,4-Math.floor(diff/3));render();G.classList.remove('enter');void G.offsetWidth;G.classList.add('enter')}
 function cellAt(e){const g=$('grid'),r=g.getBoundingClientRect(),cs=puz.C,pad=8,w=(r.width-pad*2)/puz.C,h=(r.height-pad*2)/puz.R;
  const x=(e.clientX-r.left-pad)/w,y=(e.clientY-r.top-pad)/h;const cx=Math.floor(x),cy=Math.floor(y);
  if(cx<0||cy<0||cx>=puz.C||cy>=puz.R)return-1;if(Math.abs(x-cx-.5)>.4||Math.abs(y-cy-.5)>.4)return-1;return cy*puz.C+cx}
@@ -121,13 +149,18 @@ const adj=(a,b)=>{const C=puz.C;return(Math.abs(a-b)===C)||(Math.abs(a-b)===1&&(
 const taken=()=>{const s=new Set();for(const i of Object.keys(found))puz.words[i].cells.forEach(c=>s.add(c));return s};
 let down=false,lastTr=0;
 const G=$('grid');
-G.addEventListener('pointerdown',e=>{if(!puz)return;const c=cellAt(e);if(c<0||taken().has(c))return;down=true;G.setPointerCapture(e.pointerId);sel=[c];paint();sendTr()});
+G.addEventListener('pointerdown',e=>{if(!puz)return;const c=cellAt(e);if(c<0||taken().has(c))return;down=true;G.setPointerCapture(e.pointerId);sel=[c];sfx.tick(0);paint();sendTr()});
 G.addEventListener('pointermove',e=>{if(!down)return;const c=cellAt(e);if(c<0||taken().has(c))return;const l=sel[sel.length-1];if(c===l)return;
- if(sel.length>1&&c===sel[sel.length-2]){sel.pop()}else if(adj(l,c)&&!sel.includes(c)){sel.push(c)}else return;paint();sendTr()});
+ if(sel.length>1&&c===sel[sel.length-2]){sel.pop()}else if(adj(l,c)&&!sel.includes(c)){sel.push(c);sfx.tick(sel.length-1)}else return;paint();sendTr()});
 const end=()=>{if(!down)return;down=false;check();sel=[];paint();sendTr(true)};
 G.addEventListener('pointerup',end);G.addEventListener('pointercancel',end);
-function check(){if(sel.length<2)return;const s=new Set(sel);
- for(let i=0;i<puz.words.length;i++){if(found[i]!=null)continue;const o=puz.words[i];if(o.cells.length===sel.length&&o.cells.every(c=>s.has(c))){found[i]=tok;if(navigator.vibrate)navigator.vibrate(20);sendSt();updInfo();if(Object.keys(found).length===puz.words.length)done();return}}}
+function check(){if(sel.length<2)return;const st=new Set(sel);
+ for(let i=0;i<puz.words.length;i++){if(found[i]!=null)continue;const o=puz.words[i];if(o.cells.length===sel.length&&o.cells.every(c=>st.has(c))){found[i]=tok;if(navigator.vibrate)navigator.vibrate(20);
+   o.cells.forEach((c,k)=>{popSet.add(c);cellEls[c].style.animationDelay=(k*60)+'ms'});setTimeout(()=>{o.cells.forEach(c=>{popSet.delete(c);cellEls[c].style.animationDelay=''});paint()},900);
+   if(Object.keys(found).length===puz.words.length){sfx.win();confetti()}else sfx.found();sendSt();updInfo();if(Object.keys(found).length===puz.words.length)setTimeout(done,1100);return}}
+ if(sel.length>=3){const w=sel.map(c=>puz.letters[c]).join('');const known=Object.keys(found).some(i=>puz.words[i].w===w);
+  if(valid.has(w)&&!bonusSeen.has(w)&&!known){bonusSeen.add(w);bonusN++;if(bonusN%3===0)hintsLeft++;sfx.bonus();sel.forEach(c=>{cellEls[c].classList.add('bonus')});setTimeout(()=>cellEls.forEach(e=>e.classList.remove('bonus')),700);updInfo()}
+  else if(!bonusSeen.has(w)){sfx.bad();G.classList.remove('shake');void G.offsetWidth;G.classList.add('shake')}}}
 function done(){const t=T[lang];$('oh').textContent=t.solved;$('ob').textContent='🎉';$('ok').textContent=t.next;$('ov').style.display='flex';$('ok').onclick=()=>{$('ov').style.display='none';level++;ss('fw_level',level);newPuzzle();sendSt()}}
 function hint(){if(hintsLeft<=0||!puz)return;const rest=puz.words.map((o,i)=>i).filter(i=>found[i]==null);if(!rest.length)return;
  const i=rest[Math.floor(Math.random()*rest.length)];const c=puz.words[i].cells[0];hintsLeft--;const d=cellEls[c];d.classList.add('hint');setTimeout(()=>d.classList.remove('hint'),2100);updInfo()}
@@ -156,7 +189,7 @@ async function applySt(st){let ch=false;if(st.lang&&st.lang!==lang){lang=st.lang
  if(st.diff&&st.diff!==diff){diff=st.diff;ch=true}if(st.size&&st.size!==size){size=st.size;ch=true}
  if(ch){newPuzzle();applyLang()}
  // merge found: peer's ids differ; map by word index, owner = whoever
- for(const [i,by] of Object.entries(st.found||{}))if(found[i]==null)found[i]=by;
+ for(const [i,by] of Object.entries(st.found||{}))if(found[i]==null){found[i]=by;sfx.peer()}
  paint();$('ov').style.display='none';
  if(puz&&Object.keys(found).length===puz.words.length)done()}
 setInterval(()=>wsend({t:'ping'}),20000);
@@ -168,6 +201,7 @@ $('sz').innerHTML=SIZES.map((a,i)=>'<option value="'+(i+1)+'">'+a[0]+'×'+a[1]+'
 $('df').value=diff;$('sz').value=size;
 function cfgChanged(){diff=+$('df').value;size=+$('sz').value;ss('fw_d',diff);ss('fw_s',size);level=1;ss('fw_level',1);newPuzzle();applyLang();if(coopCode){$('lk').value=location.origin+'/p/'+coopCode+'?l='+lang+'&n='+level+'&d='+diff+'&s='+size;sendSt()}}
 $('df').onchange=cfgChanged;$('sz').onchange=cfgChanged;
+$('mu').textContent=muted?'🔇':'🔊';$('mu').onclick=()=>{muted=!muted;ss('mute',muted?'1':'0');$('mu').textContent=muted?'🔇':'🔊';if(!muted){ac();sfx.bonus()}};
 $('bh').onclick=hint;
 $('lg').onchange=async e=>{lang=e.target.value;ss('lang',lang);await loadDict();newPuzzle();applyLang();if(coopCode){$('lk').value=location.origin+'/p/'+coopCode+'?l='+lang+'&n='+level+'&d='+diff+'&s='+size;sendSt()}};
 $('nm').value=name;$('nm').onchange=e=>{name=e.target.value.slice(0,14);ss('name',name);wsend({t:'fjoin',room:coopCode,tok,name})};
@@ -175,5 +209,7 @@ $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('lk').value)
 $('sh').onclick=()=>{if(navigator.share)navigator.share({title:'Слова',url:$('lk').value}).catch(()=>{});else $('cp').click()};
 $('hb').onclick=()=>{const t=T[lang];$('oh').textContent=t.rh;$('ob').textContent=t.rules;$('ok').textContent=t.ok;$('ov').style.display='flex';$('ok').onclick=()=>{$('ov').style.display='none'}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&coopCode&&(!ws||ws.readyState!==1))connect()});
-(async()=>{await loadDict();newPuzzle();applyLang();if(!sg('fw_seen',0)){ss('fw_seen',1);$('hb').click()}if(coopCode)connect()})();
+document.addEventListener('pointerdown',()=>{ac();music()},{once:true});
+(async()=>{$('spt').textContent=T[lang].tag;$('sph').textContent=T[lang].tap;const hide=()=>{const e=$('sp');if(!e)return;e.classList.add('out');setTimeout(()=>e.remove(),700)};$('sp').onclick=()=>{ac();music();hide()};setTimeout(hide,3200);
+await loadDict();newPuzzle();applyLang();if(!sg('fw_seen',0)){ss('fw_seen',1);setTimeout(()=>$('hb').click(),3400)}if(coopCode)connect()})();
 </script></body></html>
