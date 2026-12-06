@@ -101,7 +101,7 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
 <div id="row"><button class="btn sec" id="bh"></button><button class="btn" id="bt"></button></div>
 <div id="lists"><div class="col me"><h3><span id="mn"></span><span id="ml">0</span></h3><div id="mw"></div></div><div class="col pa" id="pc" style="display:none"><h3><span id="pn"></span><span id="pl">0</span></h3><div id="pw"></div></div></div>
 <div id="co"><div id="st"></div><div id="inv"></div><div id="rx"></div><input id="nm" maxlength="14"><input id="lk2" readonly><div style="display:flex;gap:8px"><button class="btn" id="cp"></button><button class="btn sec" id="sh"></button></div><div style="display:flex;gap:8px"><a class="btn sec" id="tg" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;color:#fff">✈️ Telegram</a><a class="btn sec" id="wa" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;color:#fff">💬 WhatsApp</a></div></div>
-<div style="font-size:13px"><a href="/wordle.html" id="wl"></a></div>
+<div style="font-size:13px"><a href="/wordle.html" id="wl"></a> · <a href="/privacy.html" style="color:#7e86a8">Privacy</a></div>
 </main>
 <div id="ib2"><span id="ib2t"></span><button id="ib2b" style="display:none"></button><button class="x" id="ib2x">✕</button></div><div id="deco"></div><div id="bnr"></div>
 <div id="sv"><div class="box"><div id="svb"></div><br><button class="btn" id="svc" style="width:100%"></button></div></div>
@@ -291,6 +291,7 @@ $('nm').value=name;$('nm').onchange=e=>{name=e.target.value.slice(0,14);ss('name
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('lk2').value)}catch{$('lk2').select();document.execCommand('copy')}$('cp').textContent=L[lang].cd;setTimeout(()=>$('cp').textContent=L[lang].cp,1500)};
 $('sh').onclick=()=>{if(navigator.share)navigator.share({title:'Слова',url:$('lk2').value}).catch(()=>{});else $('cp').click()};
 $('hb').onclick=()=>{$('ok2').style.display='none';const t=L[lang];$('oh').textContent=t.rh;$('ob').textContent=t.rules;$('ok').textContent=t.ok;$('ov').style.display='flex';$('ok').onclick=()=>{$('ov').style.display='none'}};
+const Ads={enabled:false,rewarded(cb){cb(true)}}; // ads provider plugs in here (AdMob/AdSense for Games); disabled until accounts are connected
 let deferredInstall=null;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
