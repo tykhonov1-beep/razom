@@ -1,5 +1,26 @@
 const http=require('http'),fs=require('fs'),path=require('path'),zlib=require('zlib');
-const GZ=new Map();
+const GZ=new Map();const crypto=require('crypto');
+const DATA=process.env.DATA_DIR||path.join(__dirname,'data');try{fs.mkdirSync(DATA,{recursive:true})}catch{}
+let DB={users:{},days:{}};try{DB=JSON.parse(fs.readFileSync(path.join(DATA,'db.json'),'utf8'))}catch{}
+let saveT=null;const saveDB=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{fs.writeFileSync(path.join(DATA,'db.json'),JSON.stringify(DB))}catch{}},1500)};
+const dayKey=()=>new Date(Date.now()+2*3600e3).toISOString().slice(0,10);
+const hp=(pin,salt)=>crypto.createHash('sha256').update(salt+'|'+pin).digest('hex');
+const cleanName=n=>String(n||'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,14);
+function auth(b){const name=cleanName(b.name),pin=String(b.pin||'').slice(0,12);if(name.length<2||pin.length<4)return{err:'bad'};const k=name.toLowerCase();let u=DB.users[k];
+  if(!u){const salt=crypto.randomBytes(8).toString('hex');u=DB.users[k]={name,salt,hash:hp(pin,salt),total:0,created:Date.now()};saveDB();return{u,k,created:true}}
+  if(u.hash!==hp(pin,u.salt))return{err:'pin'};return{u,k}}
+function top(){const d=dayKey(),dd=DB.days[d]||{};
+  const day=Object.values(dd).sort((a,b)=>b.letters-a.letters).slice(0,20).map(x=>({name:x.name,letters:x.letters,best:x.best,rounds:x.rounds}));
+  const all=Object.values(DB.users).sort((a,b)=>b.total-a.total).slice(0,20).map(x=>({name:x.name,letters:x.total}));return{day:d,today:day,all}}
+function api(req,res){const send=(c,o)=>{res.writeHead(c,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(o))};
+  if(req.method==='GET'&&req.url.startsWith('/api/top'))return send(200,top());
+  if(req.method==='POST'&&(req.url==='/api/score'||req.url==='/api/login')){let body='';req.on('data',c=>{body+=c;if(body.length>4000)req.destroy()});req.on('end',()=>{let b;try{b=JSON.parse(body)}catch{return send(400,{err:'json'})}
+    const a=auth(b);if(a.err)return send(a.err==='pin'?403:400,{err:a.err});
+    if(req.url==='/api/score'){const l=Math.floor(+b.letters||0),w=Math.floor(+b.words||0);if(l>0&&l<=400&&w>0&&w<=150){const d=dayKey();const day=DB.days[d]||(DB.days[d]={});const r=day[a.k]||(day[a.k]={name:a.u.name,letters:0,best:0,rounds:0,words:0});r.letters+=l;r.best=Math.max(r.best,l);r.rounds++;r.words+=w;a.u.total+=l;
+      for(const k of Object.keys(DB.days).sort().slice(0,-60))delete DB.days[k];saveDB()}}
+    send(200,{ok:true,created:!!a.created,name:a.u.name,...top()})});return}
+  send(404,{err:'nf'})}
+
 const {WebSocketServer}=require('ws');
 const PORT=process.env.PORT||3000;
 const LANGS=['uk','en','ru','es','pl'];
@@ -7,6 +28,7 @@ const W={};for(const l of LANGS)W[l]=JSON.parse(fs.readFileSync(path.join(__dirn
 for(const l of LANGS)W[l].set=new Set(W[l].valid);
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.txt':'text/plain; charset=utf-8'};
 const srv=http.createServer((req,res)=>{
+  if(req.url.startsWith('/api/'))return api(req,res);
   let p=decodeURIComponent(req.url.split('?')[0]);if(p==='/'||p.startsWith('/p/'))p='/index.html';else if(p.startsWith('/r/'))p='/wordle.html';
   const f=path.join(__dirname,'public',path.normalize(p).replace(/^(\.\.[\/\\])+/,''));
   if(!f.startsWith(path.join(__dirname,'public'))){res.writeHead(403);return res.end();}
