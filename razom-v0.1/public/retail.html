@@ -6,19 +6,22 @@
 body{margin:0;background:#14161f;color:#e8eaf3;font-family:-apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow-x:hidden}
 #app{max-width:440px;margin:0 auto;padding:6px 8px}
 .top{display:flex;justify-content:space-between;font-weight:700;font-size:15px;padding:2px 2px 4px}
-canvas{width:100%;display:block;border-radius:14px;background:#1b1f30;touch-action:none}
-#bar{display:flex;gap:6px;margin:6px 0;align-items:center}
-.chip{flex:1;background:#2a3047;border:2px solid transparent;border-radius:12px;padding:8px 4px;text-align:center;font-size:13px}
+canvas{width:100%;display:block;border-radius:12px;touch-action:none}
+#pk{margin-top:6px;border-radius:8px;background:#1d2133}
+#bar{display:flex;gap:5px;margin:6px 0;overflow-x:auto;padding-bottom:4px}
+.chip{flex:0 0 auto;min-width:64px;background:#2a3047;border:2px solid transparent;border-radius:10px;padding:5px 6px;text-align:center;font-size:11px;line-height:1.25}
 .chip.sel{border-color:#ffb020;background:#3a3350}
+.chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px}
 #msg{min-height:20px;text-align:center;font-size:14px;color:#ffb020;font-weight:700}
-#tasks{font-size:13px;color:#aeb4cc;text-align:center;min-height:18px}
+#tasks{font-size:12px;color:#ff9a9a;text-align:center;min-height:16px;line-height:1.35}
 button{border:0;border-radius:12px;padding:12px 14px;font-size:16px;font-weight:700;background:#4c6fff;color:#fff;cursor:pointer}
-button.g{background:#2a3047}button.r{background:#d64545}button.ok{background:#2e9e5b}
+button.g{background:#2a3047}button.r{background:#d64545}button.ok{background:#2e9e5b}button.s{padding:4px 12px;font-size:18px}
 .ov{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:10;padding:12px}
 .pn{background:#1d2133;border-radius:18px;padding:16px;width:100%;max-width:420px;max-height:92vh;overflow:auto}
 .big{font-size:84px;text-align:center;line-height:1.1}
 .lbl{background:#f4f1e6;color:#222;border-radius:8px;padding:10px;text-align:center;font-weight:700;font-size:17px;margin:8px 0}
 .row{display:flex;gap:8px;margin:8px 0}.row>*{flex:1}
+.rr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;font-size:14px}
 .hint{font-size:13px;color:#aeb4cc;line-height:1.4;text-align:center}
 .scale{background:#0c0f18;border-radius:10px;padding:10px;text-align:center;font:700 34px ui-monospace,monospace;color:#5ee08a;margin:8px 0}
 .item{background:#2a3047;border-radius:10px;padding:10px;margin:6px 0}
@@ -26,172 +29,344 @@ button.g{background:#2a3047}button.r{background:#d64545}button.ok{background:#2e
 </style></head><body><div id="app"></div>
 <script>
 const $=id=>document.getElementById(id);
-const W=360,H=520;
-const DEPT=[
- {id:'veg',n:'Овочі',e:'🥬',x:8,y:200,w:112,h:90,price:9,base:.26},
- {id:'deli',n:'Гастрономія',e:'🧀',x:124,y:200,w:112,h:90,price:14,base:.24},
- {id:'cook',n:'Кулінарія',e:'🍲',x:240,y:200,w:112,h:90,price:16,base:.22},
- {id:'meat',n:'М\'ясо',e:'🥩',x:8,y:300,w:112,h:90,price:22,base:.22},
- {id:'bake',n:'Кондитерка',e:'🥐',x:124,y:300,w:112,h:90,price:11,base:.24}];
-const PT={ramp:{x:180,y:50,r:34},store:{x:62,y:140,r:30},wo:{x:300,y:140,r:30},scale:{x:100,y:222,r:20},tsd:{x:216,y:222,r:20}};
-let S=JSON.parse(localStorage.rr2||'null')||{best:0,runs:0};
-const sv=()=>{try{localStorage.rr2=JSON.stringify(S)}catch(e){}};
-let G=null,raf=null,last=0,cv,ctx;
-const NPCE=['🧑‍🍳','👩‍🍳','🧑‍🔧'];
+const TS=21,C=19,R=22,W=C*TS,H=R*TS;
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const ROLES={
+ seller:{n:'Продавець',s:'Прод.',cost:55,max:8,def:4,col:'#3fae5a',d:'Обслуговує покупців у відділі, сам підвозить товар зі складу'},
+ cashier:{n:'Касир',s:'Касир',cost:55,max:2,def:2,col:'#3b82f6',d:'Працює на звичайній касі'},
+ zaved:{n:'Завідувач',s:'Зав.',cost:90,max:2,def:1,col:'#f08a24',d:'Швидше обслуговує у відділі, сам закриває списання, ТСД і ваги (іноді помиляється)'},
+ recv:{n:'Приймальник',s:'Прийм.',cost:65,max:1,def:1,col:'#e8c31f',d:'Сам приймає машини на рампі (іноді помиляється)'},
+ guard:{n:'Охоронець',s:'Охор.',cost:55,max:2,def:1,col:'#4b5563',d:'Ловить злодіїв біля виходу'},
+ sechead:{n:'Нач. охорони',s:'Нач.охор.',cost:100,max:1,def:0,col:'#111827',d:'Підвищує шанс затримати злодія'},
+ admin:{n:'Адміністратор',s:'Адмін',cost:110,max:1,def:0,col:'#8b5cf6',d:'Допомагає на касі з найбільшою чергою, лагодить самокаси, заспокоює покупців'}};
+const RK=Object.keys(ROLES);
+const SKU={
+ veg:[['🍅','Помідори','#e53935'],['🥒','Огірки','#43a047'],['🥕','Морква','#fb8c00'],['🍎','Яблука','#c62828'],['🍌','Банани','#fdd835']],
+ flowers:[['🌹','Троянди','#e91e63'],['🌷','Тюльпани','#f06292'],['🌻','Соняшники','#fbc02d']],
+ cook:[['🍲','Борщ','#c0392b'],['🍗','Курка гриль','#d68a3c'],['🥟','Вареники','#e8d9b0'],['🥗','Салати','#7cb342']],
+ deli:[['🧀','Сир','#f2d75a'],['🥓','Бекон','#e57373'],['🍖','Ковбаса','#a1403a'],['🧈','Масло','#fff2a8']],
+ confect:[['🎂','Торти','#f48fb1'],['🍰','Тістечка','#ce93d8'],['🍫','Цукерки','#6d4c41']],
+ bakery:[['🍞','Хліб','#d9a05b'],['🥐','Круасани','#f0b050'],['🥖','Багети','#c98a4a']],
+ meat:[['🥩','Яловичина','#c62828'],['🍗','Курка','#f0a8a0'],['🐖','Свинина','#ef9a9a'],['🌭','Сосиски','#d84315']],
+ fish:[['🐟','Лосось','#ff8a65'],['🦐','Креветки','#ffab91'],['🐠','Оселедець','#90a4ae']],
+ dry:[['🥫','Консерви','#8d6e63'],['🍝','Макарони','#ffd54f'],['🥤','Напої','#42a5f5'],['🍫','Солодощі','#8e24aa'],['🧴','Побутова хімія','#26c6da'],['☕','Чай і кава','#6d4c41']]};
+const DP={
+ flowers:{n:'Квіти',spot:[2,18],ax:'x',dir:1,price:12,w:.07},
+ veg:{n:'Овочі',spot:[2,13],ax:'x',dir:1,price:6,w:.28},
+ cook:{n:'Кулінарія',spot:[2,7],ax:'x',dir:1,price:11,w:.16},
+ deli:{n:'Гастрономія',spot:[4,2],ax:'y',dir:1,price:10,w:.16},
+ confect:{n:'Кондитерка',spot:[8,2],ax:'y',dir:1,price:9,w:.12},
+ bakery:{n:'Пекарня',spot:[12,2],ax:'y',dir:1,price:6,w:.2},
+ meat:{n:'М\'ясо',spot:[12,9],ax:'x',dir:-1,price:14,w:.16},
+ fish:{n:'Риба',spot:[12,14],ax:'x',dir:-1,price:16,w:.09},
+ dry:{n:'Стелажі',self:true,spot:[8,9],price:8,w:.42}};
+const DK=Object.keys(DP),QD=DK.filter(d=>!DP[d].self);
+const SL=[[1,0],[1,-1],[1,1],[2,0],[2,-1],[2,1]];
+const ST={store:[16,3],wo:[16,6],ramp:[17,9],scale:[2,12],tsd:[5,2]};
+const ENTR=[2,21],EXIT=[14,21];
+const CK=[{t:'k',spot:[4,16],x:4},{t:'k',spot:[7,16],x:7},{t:'s',x:10},{t:'s',x:11},{t:'s',x:12},{t:'s',x:13}];
+const GOND=[[5,6,5],[7,6,5],[9,6,5],[5,12,3],[7,12,3],[9,12,3]];
+const B=[...Array(R)].map(()=>Array(C).fill(0));
+const OBJ=[];
+function add(o,block=true){OBJ.push(o);if(block)for(let y=o.r;y<o.r+o.h;y++)for(let x=o.c;x<o.c+o.w;x++)if(B[y]&&B[y][x]!==undefined)B[y][x]=1}
+add({k:'rack',c:16,r:0,w:3,h:2,hz:28});add({k:'crates',c:18,r:4,w:1,h:1,hz:10});
+add({k:'wall',c:15,r:0,w:1,h:3,hz:30});add({k:'wall',c:15,r:5,w:1,h:4,hz:30});add({k:'wall',c:16,r:8,w:1,h:1,hz:30});add({k:'wall',c:18,r:8,w:1,h:1,hz:30});
+for(let y=9;y<R;y++)for(let x=15;x<C;x++)if(!(y<=10&&x>=16))B[y][x]=1;
+add({k:'truck',c:16,r:11,w:3,h:4,hz:0},true);
+add({k:'cnt',c:0,r:17,w:2,h:3,hz:16,dept:'flowers'});add({k:'cnt',c:0,r:11,w:2,h:5,hz:12,dept:'veg'});add({k:'cnt',c:0,r:5,w:2,h:5,hz:16,dept:'cook'});
+add({k:'cnt',c:3,r:0,w:4,h:2,hz:16,dept:'deli'});add({k:'cnt',c:7,r:0,w:4,h:2,hz:16,dept:'confect'});add({k:'cnt',c:11,r:0,w:3,h:2,hz:16,dept:'bakery'});
+add({k:'cnt',c:13,r:8,w:2,h:4,hz:16,dept:'meat'});add({k:'cnt',c:13,r:13,w:2,h:4,hz:16,dept:'fish'});
+GOND.forEach((g,i)=>add({k:'gond',c:g[0],r:g[1],w:1,h:g[2],hz:22,dept:'dry',si:i}));
+CK.forEach((k,i)=>{if(k.t==='k')add({k:'kassa',c:k.x,r:17,w:2,h:1,hz:14,i});else add({k:'self',c:k.x,r:17,w:1,h:1,hz:14,i})});
+// ---------- pathfinding ----------
+function path(sx,sy,tx,ty){if(sx===tx&&sy===ty)return[];
+ if(B[ty][tx]){let b=null,bd=9;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=tx+dx,y=ty+dy;if(B[y]&&B[y][x]===0&&Math.hypot(dx,dy)<bd){bd=Math.hypot(dx,dy);b=[x,y]}}if(!b)return[];tx=b[0];ty=b[1]}
+ const prev=new Int16Array(R*C).fill(-2),q=[sy*C+sx];prev[q[0]]=-1;
+ for(let i=0;i<q.length;i++){const cur=q[i],cx=cur%C,cy=(cur-cx)/C;if(cx===tx&&cy===ty)break;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=C||y>=R||B[y][x]||prev[y*C+x]!==-2)continue;if(dx&&dy&&(B[cy][x]||B[y][cx]))continue;prev[y*C+x]=cur;q.push(y*C+x)}}
+ if(prev[ty*C+tx]===-2)return[];const p=[];let cur=ty*C+tx;while(cur!==-1&&cur!==sy*C+sx){p.push([cur%C,Math.floor(cur/C)]);cur=prev[cur]}return p.reverse()}
+const go=(e,c,r)=>{e.path=path(Math.floor(e.x),Math.floor(e.y),c,r)};
+function move(e,sp,dt){if(!e.path.length)return;const[tx,ty]=e.path[0],dx=tx+.5-e.x,dy=ty+.5-e.y,d=Math.hypot(dx,dy),st=sp*dt;
+ if(d<=st){e.x=tx+.5;e.y=ty+.5;e.path.shift()}else{e.x+=dx/d*st;e.y+=dy/d*st}}
+const near=(e,p,r=.8)=>Math.hypot(e.x-(p[0]+.5),e.y-(p[1]+.5))<r;
+// ---------- state ----------
+let S=JSON.parse(localStorage.rr4||'null')||{best:-9999,ros:null,seen:0};
+const sv=()=>{try{localStorage.rr4=JSON.stringify(S)}catch(e){}};
+let ros=S.ros||Object.fromEntries(RK.map(k=>[k,ROLES[k].def]));
+let G=null,raf=null,last=0,cv,ctx,pc,pctx;
+const LOAD=h=>.22+.55*Math.exp(-Math.pow((h-13)/1.3,2))+.75*Math.exp(-Math.pow((h-18)/1.4,2))+.18*Math.exp(-Math.pow((h-10)/1,2));
+const hour=()=>9+12*(1-G.t/180);
+const clock=()=>{const h=hour();return p2(Math.floor(h))+':'+p2(Math.floor((h%1)*60))};
+const p2=n=>String(n).padStart(2,'0');
 
 function menu(){cancelAnimationFrame(raf);G=null;
- $('app').innerHTML=`<div class="top"><span>🏪 Retail Rush</span><span>Рекорд: ${S.best}</span></div>
- <div class="pn" style="margin:8px 0"><h2>Твоя зміна: 3 хвилини</h2>
- <div class="hint" style="text-align:left;font-size:14px">
- 🧑‍💼 <b>Ти</b> ходиш по карті: торкнись точки, куди йти.<br>
- 👥 <b>3 співробітники</b> обслуговують відділи. Торкни співробітника внизу, потім відділ — він піде туди.<br>
- 🍲 Обід — пік у кулінарії, там потрібні люди, а на м'ясі можна забрати.<br>
- 🚚 <b>Рампа</b>: прийми машину, відхили зіпсоване.<br>
- 📦 Полиця порожніє (червоне ❗): забери ящик зі <b>складу</b> і віднеси у відділ.<br>
- ⚖️ <b>Ваги</b>: тара пакета → товар → етикетка.<br>
- 🗑 <b>Списання</b>: перевір якість і строк придатності.<br>
- 📟 <b>ТСД у гастрономії</b>: знижка за строком (3 дні −15%, 2 дні −40%, 1 день −60%, сьогодні — списати).</div>
- <button style="width:100%;margin-top:12px" onclick="start()">Почати зміну</button></div>`}
+ const pay=RK.reduce((a,k)=>a+ros[k]*ROLES[k].cost,0);
+ $('app').innerHTML=`<div class="top"><span>🏪 Retail Rush</span><span>Рекорд: ${S.best<-999?'—':S.best}</span></div>
+ <div class="pn" style="margin:8px 0"><h2>Ти — управляючий магазину</h2>
+ <div class="hint" style="text-align:left;font-size:13.5px">Зміна — один торговий день 09:00–21:00 (3 хв). Склади команду: кожна посада коштує грошей. Прибуток = виручка − зарплати − штрафи − крадіжки.<br>🧑‍💼 <b>Ти</b> ходиш по магазину (тап у точку) і сам виконуєш завдання: рампа, ваги, списання, ТСД, без помилок.<br>👆 Торкнись співробітника, потім відділ або касу — і він піде туди. Дивись графік годин пік внизу та залишки товарів на полицях.</div>
+ <div style="margin-top:8px">${RK.map(k=>{const r=ROLES[k];return`<div class="rr"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${r.col};margin-right:5px"></i><b>${r.n}</b> <span class="hint">${r.cost}₴<br>${r.d}</span></span><span style="white-space:nowrap"><button class="g s" onclick="chg('${k}',-1)">−</button> <b style="display:inline-block;width:18px;text-align:center">${ros[k]}</b> <button class="g s" onclick="chg('${k}',1)">+</button></span></div>`}).join('')}</div>
+ <div class="item">Зарплати за зміну: <b>${pay}₴</b></div>
+ <button style="width:100%;margin-top:6px" onclick="start()">Почати зміну</button></div>`}
+function chg(k,d){ros[k]=Math.max(0,Math.min(ROLES[k].max,ros[k]+d));S.ros=ros;sv();menu()}
 
 function start(){
- G={t:180,money:0,lost:0,pen:0,okTasks:0,badTasks:0,served:0,
-  d:{},stock:5,msg:'',msgT:0,tasks:[],sel:null,panel:null,pickT:false,
-  p:{x:180,y:110,tx:180,ty:110,carry:0},
-  npc:[{x:180,y:430,tx:64,ty:276,d:'veg'},{x:180,y:430,tx:180,ty:276,d:'deli'},{x:180,y:430,tx:296,ty:276,d:'cook'}],
-  next:{truck:12,wo:8,scale:10,tsd:20,rush:45},rush:null};
- DEPT.forEach(d=>G.d[d.id]={s:60,w:0,staff:0});
+ const staff=[];let ids=0;const sellD=['veg','deli','cook','bakery','meat','dry','confect','fish'],zavD=['cook','veg'];
+ const mk=(role,asg,hold)=>{const s={id:ids++,role,asg,hold,x:0,y:0,path:[],state:'idle',carry:0,f:1};const p=post(s);s.x=p[0]+.5;s.y=p[1]+.5;staff.push(s)};
+ G={t:180,rev:0,pen:0,theft:0,lost:0,served:0,okT:0,badT:0,pay:RK.reduce((a,k)=>a+ros[k]*ROLES[k].cost,0),
+  staff,cust:[],p:{x:7.5,y:15.5,path:[],f:1,carry:0},stock:8,DS:{},DQ:{},Q:CK.map(()=>[]),tasks:[],sel:null,panel:null,
+  msg:'',msgT:0,rush:null,adminOn:false,next:{cust:1,truck:14,wo:10,scale:12,tsd:22,thief:30,rush:40},ph:{}};
+ for(const d of DK){G.DS[d]={sk:SKU[d].map(s=>({e:s[0],n:s[1],c:s[2],s:62+rnd(30),w:.6+Math.random()})),fetch:null};if(!DP[d].self)G.DQ[d]=[]}
+ for(let i=0;i<ros.seller;i++)mk('seller',sellD[i%8]);
+ for(let i=0;i<ros.cashier;i++)mk('cashier',i);
+ for(let i=0;i<ros.zaved;i++)mk('zaved',zavD[i%2]);
+ for(let i=0;i<ros.recv;i++)mk('recv',null);
+ for(let i=0;i<ros.guard;i++)mk('guard',i);
+ for(let i=0;i<ros.sechead;i++)mk('sechead',null);
+ for(let i=0;i<ros.admin;i++)mk('admin',0);
+ G.staff.forEach(s=>{const p=post(s);s.x=p[0]+.5;s.y=p[1]+.5});
  $('app').innerHTML=`<div class="top"><span id="hT"></span><span id="hM"></span><span id="hS"></span></div>
- <canvas id="cv" width="${W*2}" height="${H*2}"></canvas><div id="msg"></div><div id="tasks"></div><div id="bar"></div>`;
- cv=$('cv');ctx=cv.getContext('2d');ctx.scale(2,2);
+ <canvas id="cv" width="${W*2}" height="${H*2}"></canvas><canvas id="pk" width="${W*2}" height="120"></canvas><div id="msg"></div><div id="tasks"></div><div id="bar"></div>`;
+ cv=$('cv');ctx=cv.getContext('2d');ctx.scale(2,2);pc=$('pk');pctx=pc.getContext('2d');pctx.scale(2,2);
  cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();tap((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)});
- drawBar();last=performance.now();raf=requestAnimationFrame(loop)}
+ drawBar();if(!S.seen){S.seen=1;sv();say('👆 Тапай по підлозі — ти йдеш туди. ❗ — завдання для тебе.')}
+ last=performance.now();raf=requestAnimationFrame(loop)}
 
-function drawBar(){$('bar').innerHTML=G.npc.map((n,i)=>`<div class="chip ${G.sel===i?'sel':''}" onpointerdown="selNpc(${i})">${NPCE[i]}<br>${DEPT.find(d=>d.id===n.d).n}</div>`).join('')}
-function selNpc(i){G.sel=G.sel===i?null:i;drawBar()}
-function say(m){G.msg=m;G.msgT=3.5}
-
-function tap(x,y){if(G.panel)return;
- if(G.sel!==null){const d=DEPT.find(d=>x>d.x&&x<d.x+d.w&&y>d.y&&y<d.y+d.h);
-  if(d){const n=G.npc[G.sel];n.d=d.id;n.tx=d.x+d.w/2+(G.sel-1)*20;n.ty=d.y+d.h-14;G.sel=null;drawBar();return}}
- G.p.tx=Math.max(14,Math.min(W-14,x));G.p.ty=Math.max(14,Math.min(H-14,y))}
-
+function post(s){const r=s.role;
+ if(r==='seller'||r==='zaved')return DP[s.asg].spot;
+ if(r==='cashier')return CK[s.asg].spot;
+ if(r==='recv')return s.hold||[17,9];
+ if(r==='guard')return s.hold||[[13,19],[3,19]][s.asg%2];
+ if(r==='sechead')return s.hold||[14,19];
+ if(r==='admin')return s.hold||CK[s.asg].spot}
+const say=m=>{G.msg=m;G.msgT=4.5};
+function drawBar(){if(!G)return;$('bar').innerHTML=G.staff.map((s,i)=>`<div class="chip ${G.sel===i?'sel':''}" onpointerdown="selS(${i})"><i style="background:${ROLES[s.role].col}"></i>${ROLES[s.role].s}<br>${s.role==='cashier'||s.role==='admin'?'Каса '+(s.asg+1):DP[s.asg]?DP[s.asg].n:s.hold?'пост':'—'}</div>`).join('')}
+function selS(i){G.sel=G.sel===i?null:i;drawBar();if(G.sel!==null)say('Торкнись відділ, касу або місце: '+ROLES[G.staff[i].role].n)}
+function deptAt(c,r){let b=null,bd=3.2;for(const d of DK){const s=DP[d].spot,dd=Math.hypot(c-s[0],r-s[1]);if(dd<bd){bd=dd;b=d}}return b}
+function kassaAt(c,r){let b=-1,bd=3.2;for(let i=0;i<2;i++){const s=CK[i].spot,dd=Math.hypot(c-s[0]-.5,r-s[1]);if(dd<bd){bd=dd;b=i}}return b}
+function tap(x,y){if(G.panel)return;const c=Math.floor(x/TS),r=Math.floor(y/TS);if(c<0||r<0||c>=C||r>=R)return;
+ let hit=-1,bd=14;G.staff.forEach((s,i)=>{const d=Math.hypot(s.x*TS-x,s.y*TS-9-y);if(d<bd){bd=d;hit=i}});
+ if(hit>=0&&G.sel===null){selS(hit);return}
+ if(G.sel!==null){const s=G.staff[G.sel],role=s.role;let done=false;
+  if(role==='seller'||role==='zaved'){const d=deptAt(c,r);if(d){setAsg(s,d);done=true}}
+  else if(role==='cashier'||role==='admin'){const k=kassaAt(c,r);if(k>=0){s.asg=k;s.hold=null;done=true}else if(role==='admin'){s.hold=[c,r];go(s,c,r);done=true}}
+  else{s.hold=[c,r];go(s,c,r);done=true}
+  if(done){G.sel=null;drawBar()}else say('Сюди цю посаду не поставити');return}
+ const th=G.cust.find(q=>q.thief&&Math.hypot(q.x*TS-x,q.y*TS-9-y)<15);G.p.chase=th||null;
+ if(!th){const d=deptAt(c,r);if(d&&Math.hypot(c-DP[d].spot[0],r-DP[d].spot[1])<2.2||false)showSku(d)}
+ go(G.p,c,r)}
+function showSku(d){say(DP[d].n+': '+G.DS[d].sk.map(k=>k.e+Math.max(0,Math.round(k.s))+'%').join(' '))}
+function setAsg(s,d){freeFetch(s);s.asg=d;s.state='idle';s.path=[];go(s,...DP[d].spot)}
+function freeFetch(s){for(const d in G.DS)if(G.DS[d].fetch===s)G.DS[d].fetch=null;if(s.carry){G.stock++;s.carry=0}s.state='idle'}
 const taskAt=k=>G.tasks.find(t=>t.k===k);
-function addTask(k,ttl){if(!taskAt(k))G.tasks.push({k,t:ttl,tot:ttl})}
-function rmTask(k){G.tasks=G.tasks.filter(t=>t.k!==k)}
 const TN={ramp:'рампа',wo:'списання',scale:'ваги',tsd:'ТСД'};
+function addTask(k,ttl){if(!taskAt(k))G.tasks.push({k,t:ttl,tot:ttl,auto:null})}
+function eligible(k){const f=(role,asg)=>G.staff.some(s=>s.role===role&&(asg===undefined||s.asg===asg)&&near(s,post(s),1.2));
+ if(k==='ramp')return f('recv')?{p:.85,d:9}:null;
+ if(k==='wo')return f('zaved')?{p:.75,d:11}:null;
+ if(k==='tsd')return f('zaved','deli')||f('zaved')?{p:.7,d:12}:null;
+ if(k==='scale')return f('zaved','veg')||f('seller','veg')?{p:.7,d:8}:null;return null}
+const lowest=d=>G.DS[d].sk.reduce((a,b)=>a.s<b.s?a:b);
+const needs=d=>G.DS[d].sk.some(k=>k.s<30);
+function restock(d,amt=55){const k=lowest(d);k.s=Math.min(100,k.s+amt);return k}
+// ---------- simulation ----------
+function loop(ts){const dt=Math.min(.1,(ts-last)/1000);last=ts;if(!G)return;if(!G.panel)tick(dt);if(G){draw();drawPeak();raf=requestAnimationFrame(loop)}}
+function newCust(thief){const w=DK.map(d=>[d,DP[d].w*(G.rush&&G.rush.d===d?3.5:1)]);const plan=[];
+ if(thief)plan.push('dry');else{const n=1+rnd(3);for(let i=0;i<n;i++){let t=w.reduce((a,x)=>a+x[1],0)*Math.random(),d='dry';for(const[dd,ww]of w){t-=ww;if(t<=0){d=dd;break}}if(!plan.includes(d))plan.push(d)}}
+ const c={x:ENTR[0]+.5,y:ENTR[1]+.5,path:[],f:1,plan,st:'new',basket:0,items:0,thief:!!thief,sp:1.9+Math.random()*.5,pat:30,idx:-2,prog:0,col:pick(['#e86a6a','#6ab0e8','#e8c26a','#9a6ae8','#6ae8a0','#e89a6a','#c0c0c8','#e86aa8']),hair:pick(['#2b2118','#5a3a22','#c9a24a','#999','#111']),t:0};
+ if(thief){c.col='#2d2d34';c.hair='#111'}G.cust.push(c);nextStep(c);return c}
+function pickSku(d){const sk=G.DS[d].sk;let tot=sk.reduce((a,k)=>a+k.w,0),t=Math.random()*tot;for(let i=0;i<sk.length;i++){t-=sk[i].w;if(t<=0)return i}return 0}
+function nextStep(c){
+ if(c.plan.length){const d=c.plan.shift();c.dept=d;
+  if(DP[d].self){c.st='self';c.t=.8;c.sku=pickSku(d);const g=GOND[c.sku],row=g[1]<10?8:13;go(c,g[0]+1,row)}
+  else{if(G.DS[d].sk.every(k=>k.s<4)){G.lost+=.5;return nextStep(c)}c.st='dq';c.idx=-2;c.prog=0;c.pat=28;G.DQ[d].push(c)}return}
+ if(c.thief){c.st='flee';go(c,...EXIT);return}
+ if(!c.items){c.st='exit';go(c,...EXIT);return}
+ let best=0,bs=1e9;CK.forEach((k,i)=>{const open=k.t==='s'||G.staff.some(s=>s.role==='cashier'&&s.asg===i)||near(G.p,k.spot,1.5);const sc=G.Q[i].length*(k.t==='s'?1.5:1)+(open?0:50)+(k.t==='s'&&G.Q[i].length>=2?20:0);if(sc<bs){bs=sc;best=i}});
+ c.k=best;c.st='kq';c.idx=-2;c.prog=0;c.pat=42;G.Q[best].push(c)}
+function slotXY(c){if(c.st==='dq'){const d=DP[c.dept],s=SL[Math.min(c.idx,SL.length-1)];return d.ax==='x'?[d.spot[0]+s[0]*d.dir,d.spot[1]+s[1]]:[d.spot[0]+s[1],d.spot[1]+s[0]*d.dir]}
+ const k=CK[c.k],i=c.idx;if(k.t==='s')return[k.x,18];return i<3?[k.x,18+i]:[k.x+1,18+i-3]}
+function srvW(kind,key){let w=0;
+ if(kind==='d'){const sp=DP[key].spot;for(const s of G.staff)if((s.role==='seller'||s.role==='zaved')&&s.asg===key&&s.state==='idle'&&near(s,sp,1.1))w+=s.role==='zaved'?1.3:1;if(near(G.p,sp,1.3))w+=.8;return w}
+ const sp=CK[key].spot;for(const s of G.staff)if((s.role==='cashier'||s.role==='admin')&&s.asg===key&&near(s,sp,1.1))w+=s.role==='admin'?.7:1;if(near(G.p,sp,1.3))w+=.8;return w}
+function helperNear(i){const k=CK[i],p=[k.x,18];return G.staff.some(s=>['cashier','admin','seller','guard'].includes(s.role)&&near(s,p,1.9))||near(G.p,p,1.9)}
 
-function loop(ts){const dt=Math.min(.1,(ts-last)/1000);last=ts;if(!G)return;
- if(!G.panel)update(dt);if(G){draw();raf=requestAnimationFrame(loop)}}
-
-function update(dt){G.t-=dt;if(G.msgT>0)G.msgT-=dt;
- for(const k of ['truck','wo','scale','tsd']){G.next[k]-=dt;if(G.next[k]<=0){
-  if(k==='truck'){addTask('ramp',40);G.next[k]=55;say('🚚 Приїхала машина на рампу!')}
-  if(k==='wo'){addTask('wo',45);G.next[k]=30;say('🗑 Є товар на списання')}
-  if(k==='scale'){addTask('scale',25);G.next[k]=22;say('⚖️ Покупець чекає на вагах (овочі)')}
-  if(k==='tsd'){addTask('tsd',50);G.next[k]=38;say('📟 Перевір знижки на ТСД у гастрономії')}}}
- G.next.rush-=dt;if(G.next.rush<=0){const d=DEPT[Math.floor(Math.random()*5)];G.rush={id:d.id,t:30};G.next.rush=50;say('🔥 Пік у відділі «'+d.n+'»! Підсиль його людьми')}
- if(G.rush){G.rush.t-=dt;if(G.rush.t<=0)G.rush=null}
- G.tasks=G.tasks.filter(t=>{if(t.k.startsWith('r_'))return true;t.t-=dt;if(t.t<=0){G.pen+=15;G.badTasks++;say('⏰ Не встиг: '+TN[t.k]+' (−15)');return false}return true});
- mv(G.p,150*dt);G.npc.forEach(n=>mv(n,90*dt));
- DEPT.forEach(d=>{const s=G.d[d.id];s.staff=G.npc.filter(n=>n.d===d.id&&Math.hypot(n.x-n.tx,n.y-n.ty)<6).length;
-  const rate=d.base*(G.rush&&G.rush.id===d.id?3:1)*(s.s>0?1:.2);
-  if(Math.random()<rate*dt)s.w+=1;
-  const cap=s.s>0?s.staff*.55:0,srv=Math.min(s.w,cap*dt);
-  if(srv>0){s.w-=srv;s.s=Math.max(0,s.s-srv*2.2);G.money+=srv*d.price;G.served+=srv}
-  if(s.w>5){const l=(s.w-5)*.15*dt;s.w-=l;G.lost+=l}
-  if(s.s<=0&&s.w>0){const l=s.w*.2*dt;s.w-=l;G.lost+=l}
-  if(s.s<30)addTask('r_'+d.id,1);else rmTask('r_'+d.id)});
- for(const k of Object.keys(PT)){const q=PT[k];if(Math.hypot(G.p.x-q.x,G.p.y-q.y)<q.r){if(interact(k))return;break}}
- DEPT.forEach(d=>{if(G.p.carry&&G.p.x>d.x&&G.p.x<d.x+d.w&&G.p.y>d.y&&G.p.y<d.y+d.h){const s=G.d[d.id];s.s=Math.min(100,s.s+50);G.p.carry=0;G.money+=6;say('✅ «'+d.n+'» поповнено')}});
+function tick(dt){G.t-=dt;if(G.msgT>0)G.msgT-=dt;const el=180-G.t,h=hour();
+ G.next.cust-=dt;if(G.next.cust<=0&&G.cust.length<44){newCust(false);G.next.cust=1/(LOAD(h)*1.55)*(.7+Math.random()*.6)}
+ if((G.next.truck-=dt)<=0){addTask('ramp',45);G.next.truck=62;say('🚚 Приїхала машина на рампу!')}
+ if((G.next.wo-=dt)<=0){addTask('wo',50);G.next.wo=32;say('🗑 Є товар на списання (склад)')}
+ if((G.next.scale-=dt)<=0){addTask('scale',28);G.next.scale=24;say('⚖️ Покупець просить зважити овочі')}
+ if((G.next.tsd-=dt)<=0){addTask('tsd',55);G.next.tsd=40;say('📟 Перевір знижки на ТСД у гастрономії')}
+ if((G.next.thief-=dt)<=0){newCust(true);G.next.thief=38;say('🕶 У магазині підозрілий тип!')}
+ if((G.next.rush-=dt)<=0){const d=h>12&&h<14?'cook':pick(['veg','deli','bakery','meat','confect','fish']);G.rush={d,t:30};G.next.rush=48;say('🔥 Пік у «'+DP[d].n+'»! Поставте людей')}
+ if(G.rush&&(G.rush.t-=dt)<=0)G.rush=null;
+ G.tasks=G.tasks.filter(t=>{t.t-=dt;
+  if(t.auto===null){const e=eligible(t.k);if(e)t.auto={left:e.d,p:e.p}}
+  if(t.auto){t.auto.left-=dt;if(t.auto.left<=0){const ok=Math.random()<t.auto.p;
+    if(ok){G.rev+=8;G.okT++;if(t.k==='ramp')G.stock+=3;say('✅ Підлеглий закрив: '+TN[t.k])}else{G.pen+=15;G.badT++;say('⚠️ Помилка підлеглого: '+TN[t.k]+' (−15)')}return false}}
+  if(t.t<=0){G.pen+=15;G.badT++;say('⏰ Не встиг: '+TN[t.k]+' (−15)');return false}return true});
+ G.adminOn=G.staff.some(s=>s.role==='admin');
+ G.staff.forEach(s=>updStaff(s,dt));
+ if(G.p.chase&&!G.p.chase.dead)G.p.path=path(Math.floor(G.p.x),Math.floor(G.p.y),Math.floor(G.p.chase.x),Math.floor(G.p.chase.y));
+ move(G.p,3.6,dt);
+ if(!G.p.carry&&near(G.p,ST.store,1.1)&&G.stock>0&&DK.some(needs)){G.p.carry=1;G.stock--;say('📦 Ящик взято — неси у відділ із ❗')}
+ if(G.p.carry){for(const d of DK){if(near(G.p,DP[d].spot,1.6)&&needs(d)){const k=restock(d);G.p.carry=0;G.rev+=5;say('✅ '+DP[d].n+': додано '+k.e+' '+k.n);break}}}
+ if(G.p.carry===0&&G.DS.dry.sk.some(k=>k.s<30)){/* dry restocked by sellers only */}
+ for(const k of ['ramp','wo','scale','tsd'])if(taskAt(k)&&near(G.p,ST[k],1.3)){open(k);return}
+ for(const d of QD){const q=G.DQ[d];if(!q.length)continue;
+  const f=q[0];if(f.idx===0&&!f.path.length){const w=srvW('d',d);f.prog+=w*dt/1.5;if(f.prog>=1){q.shift();
+    let i=pickSku(d);const sk=G.DS[d].sk;if(sk[i].s<3){const ok=sk.map((k,j)=>j).filter(j=>sk[j].s>=3);if(ok.length&&Math.random()<.5)i=pick(ok);else{G.lost+=.6;f.mood='bad';nextStep(f);continue}}
+    sk[i].s-=3.8;f.basket+=DP[d].price;f.items++;if(f.thief)f.basket=0;nextStep(f)}}}
+ CK.forEach((k,i)=>{const q=G.Q[i];if(!q.length)return;const f=q[0];if(f.idx!==0||f.path.length)return;
+  if(k.t==='k'){f.prog+=srvW('k',i)*dt/1.2}
+  else{if(f.sc===undefined){f.sc={err:Math.random()<.2,t:0}}
+   if(f.sc.err){f.sc.t+=dt;const fix=helperNear(i);if(fix&&f.sc.t>.8||f.sc.t>6)f.sc.err=false}else f.prog+=dt*.55}
+  if(f.prog>=1){q.shift();G.rev+=f.basket;G.served++;f.st='exit';f.mood='ok';go(f,...EXIT)}});
+ for(const c of G.cust){move(c,c.sp,dt);
+  if(c.st==='self'&&!c.path.length){c.t-=dt;if(c.t<=0){const sk=G.DS.dry.sk[c.sku];if(sk.s>=3){sk.s-=3.8;c.basket+=DP.dry.price;c.items++}else G.lost+=.5;nextStep(c)}}
+  if(c.st==='dq'||c.st==='kq'){const q=c.st==='dq'?G.DQ[c.dept]:G.Q[c.k],i=q.indexOf(c);
+   if(i!==c.idx){c.idx=i;const p=slotXY(c);go(c,p[0],p[1])}
+   c.pat-=dt*(G.adminOn?.6:1);if(c.pat<=0){q.splice(q.indexOf(c),1);G.lost++;c.st='exit';c.mood='bad';go(c,...EXIT)}}
+  if(c.st==='flee'){if(!c.chk){const gs=G.staff.filter(s=>(s.role==='guard'||s.role==='sechead')&&Math.hypot(s.x-c.x,s.y-c.y)<3.4);
+    if(gs.length){c.chk=1;const p=gs.some(s=>s.role==='guard')?(G.staff.some(s=>s.role==='sechead')?.92:.7):.4;if(Math.random()<p){c.dead=1;G.rev+=12;say('🚔 Злодія затримано! +12')}}}
+   if(Math.hypot(G.p.x-c.x,G.p.y-c.y)<1.3){c.dead=1;G.rev+=15;say('🚔 Ти спіймав злодія! +15')}}
+  if((c.st==='exit'||c.st==='flee')&&!c.path.length&&!c.dead){c.dead=1;if(c.st==='flee'||c.thief){G.theft+=35;say('🕶 Злодій втік із товаром (−35)')}}}
+ G.cust=G.cust.filter(c=>!c.dead);
  if(G.t<=0)end()}
-function mv(o,st){const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d<=st){o.x=o.tx;o.y=o.ty}else{o.x+=dx/d*st;o.y+=dy/d*st}}
-function interact(k){
- if(k==='store'){if(!G.p.carry&&G.stock>0&&!G.pickT){G.p.carry=1;G.stock--;G.pickT=true;say('📦 Ящик взято — неси у відділ з ❗');setTimeout(()=>{if(G)G.pickT=false},1500)}return false}
- if(taskAt(k)&&k!=='store'){open(k);return true}return false}
-
-function rr(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+function updStaff(s,dt){move(s,2.8,dt);
+ if(s.role==='admin'&&!s.hold){let bk=-1,bl=-1;for(let i=0;i<2;i++){const covered=G.staff.some(x=>x.role==='cashier'&&x.asg===i);const l=G.Q[i].length+(covered?-3:0);if(l>bl){bl=l;bk=i}}if(bk>=0&&bl>=2)s.asg=bk}
+ if(s.role==='seller'||s.role==='zaved'){const sp=DP[s.asg].spot,DS=G.DS[s.asg];
+  if(s.state==='idle'){if(!s.path.length&&!near(s,sp,.4))go(s,...sp);
+   if(s.role==='seller'&&needs(s.asg)&&G.stock>0&&!DS.fetch&&near(s,sp,.6)){DS.fetch=s;s.state='toStore';go(s,...ST.store)}}
+  else if(s.state==='toStore'&&!s.path.length){if(G.stock>0){G.stock--;s.carry=1;s.state='toDept';go(s,...sp)}else{s.state='idle';DS.fetch=null}}
+  else if(s.state==='toDept'&&!s.path.length){restock(s.asg);s.carry=0;s.state='idle';DS.fetch=null}}
+ else{const p=post(s);if(!s.path.length&&!near(s,p,.4))go(s,...p)}}
+// dry shelves: sellers/zaved of any dept do not restock them; shelf "Стелажі" restocked by assigned seller via asg 'dry'
+// ---------- drawing ----------
+function shade(h,f){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;return'rgb('+Math.min(255,r*f|0)+','+Math.min(255,g*f|0)+','+Math.min(255,b*f|0)+')'}
+function box(c,r,w,h,hz,col){const x=c*TS,y=r*TS,ww=w*TS,hh=h*TS;ctx.fillStyle=shade(col,.72);ctx.fillRect(x,y+hh-hz,ww,hz);ctx.fillStyle=col;ctx.fillRect(x,y-hz,ww,hh);ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(x,y-hz,ww,2);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(x,y+hh-1,ww,1)}
+function txt(t,x,y,s,c,st){ctx.font='700 '+s+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';if(st){ctx.lineWidth=3;ctx.strokeStyle=st;ctx.strokeText(t,x,y)}ctx.fillStyle=c||'#fff';ctx.fillText(t,x,y)}
 function em(e,x,y,s){ctx.font=s+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e,x,y)}
-function tx(t,x,y,s,c){ctx.font='700 '+s+'px system-ui';ctx.fillStyle=c||'#e8eaf3';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y)}
-function ring(q,c,w){ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,7);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()}
-function draw(){ctx.clearRect(0,0,W,H);rr(0,0,W,H,0,'#1b1f30');
- rr(8,8,W-16,84,10,'#2a2f45');tx('РАМПА',48,20,12,'#aeb4cc');em('🚚',PT.ramp.x,PT.ramp.y,34);
- rr(8,98,108,84,10,'#33384f');tx('СКЛАД: '+G.stock+' ящ.',62,112,12,'#aeb4cc');em('📦',PT.store.x,PT.store.y+4,30);
- rr(244,98,108,84,10,'#3d2f35');tx('СПИСАННЯ',298,112,12,'#aeb4cc');em('🗑',PT.wo.x,PT.wo.y+4,30);
- tx('ПРОХІД',180,140,12,'#566');
- DEPT.forEach(d=>{const s=G.d[d.id],rush=G.rush&&G.rush.id===d.id;
-  rr(d.x,d.y,d.w,d.h,10,rush?'#4a3a25':'#252b42',rush?'#ffb020':(s.s<30?'#ff6b6b':'#303656'));
-  tx(d.n,d.x+d.w/2,d.y+10,12,'#aeb4cc');em(d.e,d.x+d.w/2,d.y+42,26);
-  rr(d.x+8,d.y+d.h-12,d.w-16,6,3,'#12151f');rr(d.x+8,d.y+d.h-12,(d.w-16)*s.s/100,6,3,s.s<30?'#ff6b6b':'#4c6fff');
-  if(s.w>.5)tx('🙂'.repeat(Math.min(5,Math.round(s.w))),d.x+d.w/2,d.y+d.h-24,11);
-  if(s.s<30)tx('❗',d.x+12,d.y+10,14)});
- rr(240,300,112,90,10,'#252b42','#303656');tx('КАСИ',296,310,12,'#aeb4cc');em('🧾',296,345,26);
- rr(8,400,W-16,112,10,'#202538');tx('ВХІД · ЗАЛ',W/2,415,12,'#566');
- em('⚖️',PT.scale.x,PT.scale.y,20);em('📟',PT.tsd.x,PT.tsd.y,20);
- ['ramp','wo','scale','tsd'].forEach(k=>{const t=taskAt(k);if(t){const q=PT[k],pul=1+.12*Math.sin(performance.now()/160);ring({x:q.x,y:q.y,r:q.r*pul},'#ffb020',3);tx('❗',q.x+q.r-4,q.y-q.r+6,16);rr(q.x-18,q.y+q.r+2,36,5,2,'#12151f');rr(q.x-18,q.y+q.r+2,36*t.t/t.tot,5,2,t.t/t.tot<.3?'#ff6b6b':'#ffb020')}});
- G.npc.forEach((n,i)=>{em(NPCE[i],n.x,n.y,22);if(G.sel===i)ring({x:n.x,y:n.y,r:16},'#ffb020',2)});
- ctx.beginPath();ctx.arc(G.p.x,G.p.y,17,0,7);ctx.fillStyle='#ffb02055';ctx.fill();em('🧑‍💼',G.p.x,G.p.y,24);if(G.p.carry)em('📦',G.p.x+14,G.p.y-14,18);
- if(G.p.tx!==G.p.x||G.p.ty!==G.p.y)ring({x:G.p.tx,y:G.p.ty,r:5},'#ffb020',2);
- $('hT').textContent='⏱ '+Math.max(0,Math.ceil(G.t));$('hM').textContent='💰 '+Math.round(G.money-G.pen);$('hS').textContent='😞 '+Math.round(G.lost);
- $('msg').textContent=G.msgT>0?G.msg:(G.rush?'🔥 Пік: '+DEPT.find(d=>d.id===G.rush.id).n:'');
- $('tasks').textContent=G.tasks.some(t=>t.k.startsWith('r_'))?'❗ Червоний відділ: візьми ящик на складі й віднеси туди':''}
-
-function open(k){G.panel=k;rmTask(k);const ov=document.createElement('div');ov.className='ov';ov.id='ov';document.body.appendChild(ov);
- ({ramp:pRamp,wo:pWo,scale:pScale,tsd:pTsd})[k](ov)}
-function close(good,pts,txt){const o=$('ov');if(o)o.remove();G.panel=null;
- if(pts>0)G.money+=pts;else G.pen+=-pts;if(good===true)G.okTasks++;else G.badTasks++;if(txt)say(txt);
- G.p.ty=G.p.y+46;G.p.tx=G.p.x;last=performance.now()}
-const D0=new Date(2026,11,6);
-const MON=['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'];
-const p2=n=>String(n).padStart(2,'0');
+function segs(x,y,w,h,sk,vert){const n=sk.length;sk.forEach((k,i)=>{const sx=vert?x:x+i*w/n,sy=vert?y+i*h/n:y,sw=vert?w:w/n,sh=vert?h/n:h;
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(sx+1,sy+1,sw-2,sh-2);
+  const fr=Math.max(0,k.s)/100,cols=Math.max(1,Math.round(fr*(vert?sh:sw)/3.2));
+  ctx.fillStyle=k.s<20?'#ff6b6b':k.c;
+  if(vert)ctx.fillRect(sx+2,sy+sh-1-(sh-3)*fr,sw-4,(sh-3)*fr);else ctx.fillRect(sx+2,sy+sh-1-(sh-3)*fr,sw-4,(sh-3)*fr);
+  if(k.s<8){txt('✖',sx+sw/2,sy+sh/2,9,'#fff','rgba(0,0,0,.6)')}else if(sw>16&&sh>14)em(k.e,sx+sw/2,sy+sh/2,Math.min(11,Math.min(sw,sh)-3))})}
+function drawObj(o){const x=o.c*TS,y=o.r*TS,w=o.w*TS,h=o.h*TS;
+ if(o.k==='wall'){box(o.c,o.r,o.w,o.h,o.hz,'#5b6179');return}
+ if(o.k==='truck')return;
+ if(o.k==='rack'){box(o.c,o.r,o.w,o.h,o.hz,'#7a6648');for(let i=0;i<o.w*2;i++){ctx.fillStyle=['#e0574f','#4f9be0','#e0b84f','#5ec27a'][i%4];ctx.fillRect(x+3+i*10,y-o.hz+4,7,7);ctx.fillRect(x+3+i*10,y-o.hz+h-9,7,7)}return}
+ if(o.k==='crates'){box(o.c,o.r,1,1,o.hz,'#a67c3d');return}
+ if(o.k==='gond'){box(o.c,o.r,o.w,o.h,o.hz,'#d6dae6');const k=G.DS.dry.sk[o.si];
+  ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(x+2,y-o.hz+2,w-4,h-4);const fh=(h-4)*Math.max(0,k.s)/100;ctx.fillStyle=k.s<20?'#ff6b6b':k.c;ctx.fillRect(x+2,y-o.hz+2+(h-4)-fh,w-4,fh);
+  em(k.s<8?'✖':k.e,x+w/2,y-o.hz+h/2,11);return}
+ if(o.k==='cnt'){const D=o.dept,sk=G.DS[D].sk,vert=o.h>=o.w;const bc={flowers:'#d98aa8',veg:'#8b5a2b',cook:'#b08a5a',deli:'#4a5570',confect:'#c47aa0',bakery:'#c9a46a',meat:'#8e3b3b',fish:'#3b7a8e'}[D];
+  box(o.c,o.r,o.w,o.h,o.hz,bc);segs(x+3,y-o.hz+3,w-6,h-6,sk,vert);
+  if(['deli','cook','meat','fish','confect'].includes(D)){ctx.fillStyle='rgba(180,225,250,.28)';ctx.fillRect(x+3,y-o.hz+3,w-6,h-6)}return}
+ if(o.k==='kassa'){box(o.c,o.r,o.w,o.h,o.hz,'#2f3447');ctx.fillStyle='#7ea';ctx.fillRect(x+4,y-o.hz-9,10,8);ctx.fillStyle='#223';ctx.fillRect(x+5,y-o.hz-8,8,5);ctx.fillStyle='#555a6e';ctx.fillRect(x+20,y-o.hz+3,20,5);
+  const open=srvW('k',o.i)>0;ctx.fillStyle=open?'#4ade80':'#f87171';ctx.beginPath();ctx.arc(x+w-6,y-o.hz-4,3,0,7);ctx.fill();return}
+ if(o.k==='self'){box(o.c,o.r,1,1,o.hz,'#3f6a8a');ctx.fillStyle='#bfe';ctx.fillRect(x+4,y-o.hz-6,13,7);const q=G.Q[o.i][0],er=q&&q.sc&&q.sc.err;ctx.fillStyle=er?'#f87171':'#4ade80';ctx.beginPath();ctx.arc(x+16,y-o.hz-8,2.5,0,7);ctx.fill();if(er)txt('⚠️',x+10,y-o.hz-16,11)}}
+function person(e,role,col,hair,label){const px=e.x*TS,py=e.y*TS+6,sw=Math.sin((e.x+e.y)*5)*2*(e.path&&e.path.length?1:0);
+ ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(px,py+1,6.5,3,0,0,7);ctx.fill();
+ ctx.fillStyle='#2a2f3d';ctx.fillRect(px-4,py-6,3,6+sw/2);ctx.fillRect(px+1,py-6,3,6-sw/2);
+ ctx.fillStyle=col;ctx.fillRect(px-5,py-16,10,11);
+ ctx.fillStyle='#f1c9a0';ctx.beginPath();ctx.arc(px,py-20,4.6,0,7);ctx.fill();
+ ctx.fillStyle=hair;ctx.beginPath();ctx.arc(px,py-21.5,4.6,Math.PI,0);ctx.fill();
+ if(role==='seller'){ctx.fillStyle='#fff';ctx.fillRect(px-4,py-12,8,7)}
+ if(role==='zaved'){ctx.fillStyle='#fff';ctx.fillRect(px-1,py-16,2,8);ctx.fillStyle='#222';ctx.fillRect(px+4,py-14,4,6)}
+ if(role==='recv'){ctx.fillStyle='#f5a300';ctx.beginPath();ctx.arc(px,py-22,5,Math.PI,0);ctx.fill();ctx.fillRect(px-6,py-22,12,2)}
+ if(role==='guard'||role==='sechead'){ctx.fillStyle='#111';ctx.fillRect(px-5,py-25,10,3);if(role==='sechead'){ctx.fillStyle='#f5c518';ctx.fillRect(px-1.5,py-14,3,3);ctx.fillRect(px-5,py-7,10,1.5)}}
+ if(role==='admin'){ctx.strokeStyle='#222';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(px,py-21,5.2,Math.PI*1.1,Math.PI*1.9);ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(px+4,py-13,5,7)}
+ if(role==='cashier'){ctx.fillStyle='#1e40af';ctx.fillRect(px-5,py-16,3,11);ctx.fillRect(px+2,py-16,3,11)}
+ if(role==='mgr'){ctx.fillStyle='#f5c518';ctx.fillRect(px-1,py-15,2,9);ctx.fillStyle='rgba(255,176,32,.35)';ctx.beginPath();ctx.ellipse(px,py+1,11,5,0,0,7);ctx.fill();ctx.strokeStyle='#ffb020';ctx.lineWidth=1.5;ctx.stroke()}
+ if(e.carry){ctx.fillStyle='#b5873f';ctx.fillRect(px+3,py-14,9,8);ctx.fillStyle='#8a6428';ctx.fillRect(px+3,py-11,9,1.5)}
+ if(e.basket>0&&e.st!=='exit'){ctx.fillStyle='#c0392b';ctx.fillRect(px+4,py-10,7,5)}
+ if(label)txt(label,px,py-30,7,'#fff','rgba(0,0,0,.7)')}
+function floor(){
+ for(let r=0;r<R;r++)for(let c=0;c<C;c++){let col;const alt=(r+c)%2;
+  if(c>=15){col=r<8?(alt?'#cdbf9c':'#c5b690'):r<=10?(alt?'#8a8f9c':'#80858f'):'#2c3040'}
+  else col=alt?'#ebe7dc':'#e2ddd0';
+  ctx.fillStyle=col;ctx.fillRect(c*TS,r*TS,TS,TS)}
+ ctx.fillStyle='#8aa3c4';ctx.fillRect(1*TS,21*TS+14,3*TS,8);ctx.fillRect(13*TS,21*TS+14,2*TS,8);txt('ВХІД',2.5*TS,21*TS+8,8,'#3b4a63');txt('ВИХІД',14*TS,21*TS+8,8,'#3b4a63');
+ ctx.fillStyle='rgba(90,110,150,.18)';ctx.fillRect(1*TS,20*TS,3*TS,TS);ctx.fillRect(13*TS,20*TS,2*TS,TS);
+ // truck
+ const tk=taskAt('ramp');ctx.fillStyle='#4a4f60';ctx.fillRect(16*TS,11*TS,3*TS,4*TS);
+ if(tk){const x=16*TS+3,y=11*TS+4;ctx.fillStyle='#e8e8ee';ctx.fillRect(x,y,TS*2.8,TS*3);ctx.fillStyle='#2b6cb0';ctx.fillRect(x,y+TS*1.5,TS*2.8,5);ctx.fillStyle='#c0d8ff';ctx.fillRect(x+3,y+TS*3,TS*2.4,10);ctx.fillStyle='#222';ctx.beginPath();ctx.arc(x+8,y+TS*1.2,4,0,7);ctx.arc(x+TS*2.8-8,y+TS*1.2,4,0,7);ctx.fill();txt('ВАНТАЖ',x+TS*1.4,y+TS*.6,8,'#2b6cb0')}else txt('ДВІР',17.5*TS,13*TS,9,'#8a90a0');
+ ctx.save();ctx.translate(15.5*TS,12.5*TS);ctx.restore()}
+function draw(){ctx.clearRect(0,0,W,H);floor();
+ const L=[];OBJ.forEach(o=>L.push([(o.r+o.h)*TS,()=>drawObj(o)]));
+ G.cust.forEach(c=>L.push([c.y*TS,()=>person(c,'c',c.col,c.hair)]));
+ G.staff.forEach((s,i)=>L.push([s.y*TS,()=>{person(s,s.role,ROLES[s.role].col,'#3a2a1c',ROLES[s.role].s);if(G.sel===i){ctx.strokeStyle='#ffb020';ctx.lineWidth=2;ctx.beginPath();ctx.arc(s.x*TS,s.y*TS-8,13,0,7);ctx.stroke()}}]));
+ L.push([G.p.y*TS,()=>person(G.p,'mgr','#1f2a4d','#2a2118','ТИ')]);
+ L.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());
+ G.cust.forEach(c=>{if(c.thief)em('🕶',c.x*TS,c.y*TS-30,11);else if((c.st==='dq'||c.st==='kq')&&c.pat<9)em('😠',c.x*TS,c.y*TS-30,11);else if(c.mood==='ok'&&c.st==='exit')em('🙂',c.x*TS,c.y*TS-30,10)});
+ // labels
+ const lab={flowers:[3.6,16.5],veg:[3.6,10.4],cook:[3.6,4.4],deli:[4.8,3.7],confect:[8.8,3.7],bakery:[12.3,3.7],meat:[11.8,7.4],fish:[11.8,12.4]};
+ for(const d of QD){const n=G.DQ[d].length,hot=G.rush&&G.rush.d===d,low=needs(d),[lc,lr]=lab[d],lx=lc*TS,ly=lr*TS;
+  ctx.fillStyle=hot?'#ffb020':'rgba(20,24,40,.82)';ctx.beginPath();ctx.roundRect(lx-26,ly-7,52,14,5);ctx.fill();txt(DP[d].n,lx,ly,8,hot?'#222':'#fff');
+  if(n>0)txt('👥'+n,lx,ly+12,8.5,'#fff','rgba(0,0,0,.8)');if(low)txt('❗',lx+30,ly-3,12)}
+ txt('СТЕЛАЖІ',8*TS,5.3*TS,8.5,'#fff','rgba(20,24,40,.9)');
+ CK.forEach((k,i)=>{const n=G.Q[i].length;if(k.t==='k')txt('Каса '+(i+1)+(n?' 👥'+n:''),(k.x+1)*TS,15.2*TS,8,'#fff','rgba(20,24,40,.9)');else if(i===2)txt('Самокаси'+(G.Q.slice(2).reduce((a,q)=>a+q.length,0)?' 👥'+G.Q.slice(2).reduce((a,q)=>a+q.length,0):''),12*TS,15.2*TS,8,'#fff','rgba(20,24,40,.9)')});
+ txt('СКЛАД · '+G.stock+' ящ.',17*TS,2.5*TS+5,8.5,'#fff','rgba(0,0,0,.6)');em('📦',(ST.store[0]+.5)*TS,(ST.store[1]+.5)*TS,13);
+ if(!taskAt('wo')){ctx.fillStyle='#b23b3b';ctx.fillRect(ST.wo[0]*TS+4,ST.wo[1]*TS+6,13,13)}
+ for(const k of ['ramp','wo','scale','tsd']){const t=taskAt(k);if(!t)continue;const q=ST[k],cx=(q[0]+.5)*TS,cy=(q[1]+.5)*TS,pul=1+.15*Math.sin(performance.now()/160);
+  ctx.strokeStyle='#ffb020';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(cx,cy,11*pul,0,7);ctx.stroke();em({ramp:'📋',wo:'🗑',scale:'⚖️',tsd:'📟'}[k],cx,cy,13);txt('❗',cx+10,cy-11,12);
+  ctx.fillStyle='#12151f';ctx.fillRect(cx-13,cy+13,26,4);ctx.fillStyle=t.t/t.tot<.3?'#ff6b6b':'#ffb020';ctx.fillRect(cx-13,cy+13,26*t.t/t.tot,4)}
+ $('hT').textContent='🕒 '+clock();$('hM').textContent='💰 '+Math.round(G.rev-G.pen-G.theft-G.pay);$('hS').textContent='😞 '+Math.round(G.lost);
+ $('msg').textContent=G.msgT>0?G.msg:(G.rush?'🔥 Пік: '+DP[G.rush.d].n:'');
+ const low=[];for(const d of DK)for(const k of G.DS[d].sk)if(k.s<25)low.push(k.e+k.n+' ('+DP[d].n+') '+Math.max(0,Math.round(k.s))+'%');
+ $('tasks').innerHTML=low.length?'❗ Закінчується: '+low.slice(0,6).join(' · ')+(G.stock?'<br>📦 Склад (вгорі праворуч): візьми ящик і віднеси у відділ':'<br>На складі порожньо — прийми машину!'):''}
+function drawPeak(){const w=W,h=60,c=pctx;c.clearRect(0,0,w,h);c.fillStyle='#1d2133';c.fillRect(0,0,w,h);
+ const x0=24,x1=w-8,top=10,bot=44;c.beginPath();c.moveTo(x0,bot);for(let i=0;i<=120;i++){const hh=9+12*i/120,v=LOAD(hh);c.lineTo(x0+(x1-x0)*i/120,bot-(bot-top)*v/1.0)}c.lineTo(x1,bot);c.closePath();c.fillStyle='rgba(255,110,90,.28)';c.fill();
+ c.strokeStyle='#ff8a6a';c.lineWidth=1.5;c.beginPath();for(let i=0;i<=120;i++){const hh=9+12*i/120,v=LOAD(hh),x=x0+(x1-x0)*i/120,y=bot-(bot-top)*v/1.0;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+ const cx=x0+(x1-x0)*(1-G.t/180);c.fillStyle='rgba(255,255,255,.12)';c.fillRect(x0,top-4,cx-x0,bot-top+4);c.strokeStyle='#ffb020';c.lineWidth=2;c.beginPath();c.moveTo(cx,top-6);c.lineTo(cx,bot);c.stroke();
+ c.fillStyle='#aeb4cc';c.font='9px system-ui';c.textAlign='center';for(let hh=9;hh<=21;hh+=3)c.fillText(p2(hh)+':00',x0+(x1-x0)*(hh-9)/12,56);
+ c.textAlign='left';c.fillStyle='#ffb020';c.font='700 9px system-ui';c.fillText('Покупці',2,9);c.fillStyle='#ff8a6a';c.font='9px system-ui';
+ c.textAlign='center';c.fillText('обід',x0+(x1-x0)*(13-9)/12,top-1);c.fillText('вечірній пік',x0+(x1-x0)*(18-9)/12,top-1)}
+// ---------- panels ----------
+function open(k){G.panel=k;const t=taskAt(k);G.tasks=G.tasks.filter(x=>x!==t);const ov=document.createElement('div');ov.className='ov';ov.id='ov';document.body.appendChild(ov);({ramp:pRamp,wo:pWo,scale:pScale,tsd:pTsd})[k](ov)}
+function close(good,pts,txtm){const o=$('ov');if(o)o.remove();G.panel=null;if(pts>0)G.rev+=pts;else G.pen+=-pts;if(good===true)G.okT++;else G.badT++;if(txtm)say(txtm);const p=G.p;p.path=path(Math.floor(p.x),Math.floor(p.y),Math.floor(p.x),Math.floor(p.y)+(Math.floor(p.y)>15?-2:2));last=performance.now()}
+const D0=new Date(2026,11,6),MON=['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'];
 const fmt=(d,t)=>t==='a'?p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear():t==='b'?p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+String(d.getFullYear()).slice(2):d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
-const rnd=n=>Math.floor(Math.random()*n);
 const TODAY='Сьогодні: 06.12.2026';
-
 function pRamp(ov){const kinds=[['🥛','Молоко','температура +4°C','ok'],['🥩','М\'ясо','температура +3°C','ok'],['🥩','М\'ясо','температура +11°C (норма до +6)','bad'],['🍅','Помідори','ящик цілий','ok'],['🍅','Помідори','ящик розчавлений, пліснява','bad'],['🥚','Яйця','упаковка ціла','ok'],['🥚','Яйця','упаковка пошкоджена, витікає','bad'],['🧀','Сир','строк придатності минув','bad'],['🍞','Хліб','свіжий, упаковка ціла','ok']];
- const items=[0,1,2,3].map(()=>kinds[rnd(kinds.length)]);let i=0,good=0,bad=0;
+ const items=[0,1,2,3].map(()=>pick(kinds));let i=0,good=0,bad=0;
  const show=()=>{if(i>=4){G.stock+=good;close(bad===0,good*6-bad*14,'🚚 Машина прийнята: +'+good+' ящ. на склад');return}
   const it=items[i];ov.innerHTML=`<div class="pn"><h2>🚚 Приймання · ${i+1}/4</h2><div class="big">${it[0]}</div><div class="lbl">${it[1]}<br><span style="font-weight:400">${it[2]}</span></div><div class="hint">Усе має бути в нормі. Зіпсоване — відхиляй.</div><div class="row"><button class="ok" id="a">✅ Прийняти</button><button class="r" id="b">❌ Відхилити</button></div></div>`;
   const ans=a=>{if((it[3]==='ok')===a){if(a)good++}else bad++;i++;show()};$('a').onclick=()=>ans(true);$('b').onclick=()=>ans(false)};show()}
-
 function pWo(ov){const list=[];for(let i=0;i<3;i++){
-  if(rnd(2)===0){const q=[['🥛','Молоко'],['🧀','Сир'],['🥩','Фарш'],['🍞','Хліб']][rnd(4)],style=['a','b','c'][rnd(3)],days=rnd(8)-3,exp=addD(D0,days);
-   if(style==='a')list.push({e:q[0],n:q[1],l:'Виготовлено '+fmt(addD(exp,-30),'a')+'<br>Термін придатності 30 діб',bad:days<0});
-   else list.push({e:q[0],n:q[1],l:'Придатний до '+fmt(exp,style),bad:days<0})}
+  if(rnd(2)===0){const q=pick([['🥛','Молоко'],['🧀','Сир'],['🥩','Фарш'],['🍞','Хліб']]),style=pick(['a','b','c']),days=rnd(8)-3,exp=addD(D0,days);
+   if(style==='a')list.push({e:q[0],n:q[1],l:'Виготовлено '+fmt(addD(exp,-30),'a')+'<br>Термін придатності 30 діб',bad:days<0});else list.push({e:q[0],n:q[1],l:'Придатний до '+fmt(exp,style),bad:days<0})}
   else{const bad=Math.random()<.5;list.push(bad?{e:'🤢',n:'Яблука',l:'м\'які, темні плями, запах',bad:true}:{e:'🍎',n:'Яблука',l:'тверді, чисті, без плям',bad:false})}}
  let i=0,pts=0,err=0;
  const show=()=>{if(i>=3){close(err===0,pts,err?'🗑 Списання: помилок '+err:'🗑 Списання без помилок');return}
   const it=list[i];ov.innerHTML=`<div class="pn"><h2>🗑 Списання · ${i+1}/3</h2><div class="hint">${TODAY}</div><div class="big">${it.e}</div><div class="lbl">${it.n}<br><span style="font-weight:400">${it.l}</span></div><div class="row"><button class="ok" id="a">✅ Залишити</button><button class="r" id="b">🗑 Списати</button></div></div>`;
   const ans=w=>{if(w===it.bad)pts+=10;else{err++;pts-=w?8:30}i++;show()};$('a').onclick=()=>ans(false);$('b').onclick=()=>ans(true)};show()}
-
-function pScale(ov){const P=[['🍅','Помідори 1',129],['🥒','Огірки 2',89],['🥕','Морква 3',39]],it=P[rnd(3)],g=300+rnd(700);let step=0,err=0;
- const show=()=>{const disp=step===0?'0.002 кг':(g/1000).toFixed(3)+' кг';
-  const h=['1. На вагах пакет (2 г). Обнули: натисни «Тара»','2. Поклади товар і вибери його код','3. Роздрукуй етикетку'];
+function pScale(ov){const P=[['🍅','Помідори 1',129],['🥒','Огірки 2',89],['🥕','Морква 3',39]],it=pick(P),g=300+rnd(700);let step=0,err=0;
+ const show=()=>{const disp=step===0?'0.002 кг':(g/1000).toFixed(3)+' кг';const h=['1. На вагах пакет (2 г). Обнули: натисни «Тара»','2. Поклади товар і вибери його код','3. Роздрукуй етикетку'];
   ov.innerHTML=`<div class="pn"><h2>⚖️ Ваги</h2><div class="hint">Покупець просить:</div><div class="big">${it[0]}</div><div class="scale">${disp}</div><div class="hint">${h[step]}</div>
-   ${step===0?'<div class="row"><button id="t">→0← ТАРА</button></div>':step===1?'<div class="row">'+P.map((p,i)=>`<button class="g" data-i="${i}">${p[0]}<br>${p[1]}</button>`).join('')+'</div>':'<div class="row"><button class="ok" id="pr">🖨 ДРУК ЕТИКЕТКИ</button></div>'}
-   <div class="hint red">${err?'Помилок: '+err:''}</div></div>`;
+   ${step===0?'<div class="row"><button id="t">→0← ТАРА</button></div>':step===1?'<div class="row">'+P.map((p,i)=>`<button class="g" data-i="${i}">${p[0]}<br>${p[1]}</button>`).join('')+'</div>':'<div class="row"><button class="ok" id="pr">🖨 ДРУК ЕТИКЕТКИ</button></div>'}<div class="hint red">${err?'Помилок: '+err:''}</div></div>`;
   if(step===0)$('t').onclick=()=>{step=1;show()};
   if(step===1)ov.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(P[+b.dataset.i]===it){step=2;show()}else{err++;show()}});
   if(step===2)$('pr').onclick=()=>{close(err===0,err?12-err*8:20,'⚖️ Етикетка: '+Math.round(g/1000*it[2])+' грн')}};show()}
-
-function pTsd(ov){const items=[];for(let i=0;i<4;i++){const d=rnd(7);items.push({e:['🧀','🥓','🍗','🍖','🧈','🌭'][rnd(6)],d,exp:addD(D0,d)})}
+function pTsd(ov){const items=[];for(let i=0;i<4;i++){const d=rnd(7);items.push({e:pick(['🧀','🥓','🍗','🍖','🧈','🌭']),d,exp:addD(D0,d)})}
  let i=0,pts=0,err=0;const right=d=>d>=4?0:d===3?15:d===2?40:d===1?60:-1;
  const show=()=>{if(i>=4){close(err===0,pts,'📟 ТСД: '+(err?'помилок '+err:'усі знижки вірні'));return}
   const it=items[i];ov.innerHTML=`<div class="pn"><h2>📟 ТСД · позиція ${i+1}/4</h2><div class="hint">${TODAY}</div><div class="big">${it.e}</div><div class="lbl">Придатний до ${fmt(it.exp,'a')}</div>
   <div class="item hint">4+ дні — без знижки · 3 дні — 15% · 2 дні — 40% · 1 день — 60% · сьогодні — списати</div>
   <div class="row"><button class="g" data-v="0">Без</button><button class="g" data-v="15">−15%</button><button class="g" data-v="40">−40%</button></div><div class="row"><button class="g" data-v="60">−60%</button><button class="r" data-v="-1">🗑 Списати</button></div></div>`;
   ov.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(+b.dataset.v===right(it.d))pts+=8;else{err++;pts-=10}i++;show()})};show()}
-
-function end(){cancelAnimationFrame(raf);const total=Math.round(G.money-G.pen),goal=1200,g=G;
- const st=total>=goal*1.6?3:total>=goal*1.25?2:total>=goal?1:0,best=total>S.best;if(best)S.best=total;S.runs++;sv();
+function end(){cancelAnimationFrame(raf);const g=G,profit=Math.round(g.rev-g.pen-g.theft-g.pay),goal=900;
+ const st=profit>=goal*1.7?3:profit>=goal*1.3?2:profit>=goal?1:0,best=profit>S.best;if(best)S.best=profit;sv();
  const verdict=['❌ Зміна провалена','👍 Нормально','🔥 Добре','🏆 Блискуче'][st],tips=[];
- if(g.lost>40)tips.push('Багато покупців пішли: тримай людей там, де черги та піки.');if(g.badTasks>2)tips.push('Пропущені завдання (рампа, списання, ТСД, ваги) коштують штрафів.');if(g.pen>60)tips.push('Помилки в датах і списанні дорого коштують.');
+ if(g.lost>35)tips.push('Багато покупців пішли: більше людей у відділах із чергою, касири, адміністратор.');if(g.theft>0)tips.push('Були крадіжки: потрібен охоронець біля виходу (нач. охорони підвищує шанс).');if(g.badT>2)tips.push('Пропущені або помилкові завдання коштують штрафів: роби самостійно ті, де не можна помилятись.');if(g.pay>g.rev*.4)tips.push('Зарплати з\'їли виручку: команда завелика.');
  G=null;
  $('app').innerHTML=`<div class="pn" style="margin:12px 0"><h2>${verdict}</h2><div class="big" style="font-size:40px">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div>
- <div class="item">💰 Виручка: <b>${Math.round(g.money)}</b><br>➖ Штрафи: <b class="red">${Math.round(g.pen)}</b><br><b>Разом: ${total}</b> (ціль ${goal})</div>
- <div class="item">🙂 Обслужено: ${Math.round(g.served)}<br>😞 Втрачено покупців: <span class="red">${Math.round(g.lost)}</span><br>✅ Завдань вірно: ${g.okTasks} · ❌ з помилками/пропущено: ${g.badTasks}</div>
+ <div class="item">💰 Виручка: <b>${Math.round(g.rev)}</b><br>👥 Зарплати: <b class="red">−${g.pay}</b><br>⚠️ Штрафи: <b class="red">−${Math.round(g.pen)}</b><br>🕶 Крадіжки: <b class="red">−${Math.round(g.theft)}</b><br><b>Прибуток: ${profit}</b> (ціль ${goal})</div>
+ <div class="item">🙂 Обслужено: ${g.served}<br>😞 Втрачено покупців: <span class="red">${Math.round(g.lost)}</span><br>✅ Завдань вірно: ${g.okT} · ❌ помилки/пропущено: ${g.badT}</div>
  ${best?'<div class="item grn">🎉 Новий рекорд!</div>':''}${tips.map(t=>'<div class="hint" style="margin:6px 0">💡 '+t+'</div>').join('')}
- <button style="width:100%;margin-top:8px" onclick="start()">Ще раз</button><button class="g" style="width:100%;margin-top:8px" onclick="menu()">Меню</button></div>`}
+ <button style="width:100%;margin-top:8px" onclick="start()">Ще раз з цією командою</button><button class="g" style="width:100%;margin-top:8px" onclick="menu()">Змінити команду</button></div>`}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 menu();
 </script></body></html>
