@@ -1,0 +1,51 @@
+const http=require('http'),fs=require('fs'),path=require('path');
+const {WebSocketServer}=require('ws');
+const PORT=process.env.PORT||3000;
+const LANGS=['uk','en','ru','es','pl'];
+const W={};for(const l of LANGS)W[l]=JSON.parse(fs.readFileSync(path.join(__dirname,'words',l+'.json'),'utf8'));
+for(const l of LANGS)W[l].set=new Set(W[l].valid);
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png'};
+const srv=http.createServer((req,res)=>{
+  let p=decodeURIComponent(req.url.split('?')[0]);if(p==='/'||p.startsWith('/r/'))p='/index.html';
+  const f=path.join(__dirname,'public',path.normalize(p).replace(/^(\.\.[\/\\])+/,''));
+  if(!f.startsWith(path.join(__dirname,'public'))){res.writeHead(403);return res.end();}
+  fs.readFile(f,(e,d)=>{if(e){res.writeHead(404);return res.end('not found');}res.writeHead(200,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream'});res.end(d);});
+});
+const wss=new WebSocketServer({server:srv});
+const rooms=new Map();
+function newRoom(code,lang){return{code,lang,secret:pick(lang),guesses:[],players:new Map(),done:false,won:false,max:6,wins:0};}
+function pick(lang){const a=W[lang].answers;return a[Math.floor(Math.random()*a.length)];}
+function score(g,s){const r=Array(5).fill('x'),u=s.split('');for(let i=0;i<5;i++)if(g[i]===s[i]){r[i]='g';u[i]=null;}
+  for(let i=0;i<5;i++)if(r[i]==='x'){const k=u.indexOf(g[i]);if(k>=0){r[i]='y';u[k]=null;}}return r.join('');}
+function state(room){return{t:'state',lang:room.lang,guesses:room.guesses,done:room.done,won:room.won,max:room.max,wins:room.wins,alphabet:W[room.lang].alphabet,
+  secret:room.done?room.secret:null,players:[...room.players.values()].map(p=>({id:p.id,name:p.name,buf:p.buf}))};}
+function bcast(room){const s=JSON.stringify(state(room));for(const ws of room.players.keys())if(ws.readyState===1)ws.send(s);}
+let nid=1;
+wss.on('connection',ws=>{
+  let room=null,me=null;
+  ws.on('message',raw=>{
+    let m;try{m=JSON.parse(raw);}catch{return;}
+    if(m.t==='join'){
+      const code=String(m.room||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(!code)return;
+      room=rooms.get(code);
+      if(!room){room=newRoom(code,LANGS.includes(m.lang)?m.lang:'uk');rooms.set(code,room);}
+      if(room.players.size>=2){ws.send(JSON.stringify({t:'full'}));room=null;return;}
+      me={id:nid++,name:String(m.name||'?').slice(0,16),buf:''};room.players.set(ws,me);ws.send(JSON.stringify({t:'hello',id:me.id}));
+      bcast(room);
+    }else if(!room)return;
+    else if(m.t==='buf'){me.buf=String(m.buf||'').toLowerCase().slice(0,5);bcast(room);}
+    else if(m.t==='react'){for(const w of room.players.keys())if(w.readyState===1)w.send(JSON.stringify({t:'react',from:me.id,e:String(m.e||'').slice(0,4)}));}
+    else if(m.t==='lang'&&LANGS.includes(m.lang)&&m.lang!==room.lang){room.lang=m.lang;room.secret=pick(m.lang);room.guesses=[];room.done=false;room.won=false;for(const p of room.players.values())p.buf='';bcast(room);}
+    else if(m.t==='submit'&&!room.done){
+      const g=me.buf.toLowerCase();
+      if(g.length!==5)return ws.send(JSON.stringify({t:'err',e:'short'}));
+      if(!W[room.lang].set.has(g))return ws.send(JSON.stringify({t:'err',e:'unknown'}));
+      room.guesses.push({w:g,r:score(g,room.secret),by:me.id});
+      for(const p of room.players.values())p.buf='';
+      if(g===room.secret){room.done=true;room.won=true;room.wins++;}else if(room.guesses.length>=room.max)room.done=true;
+      bcast(room);
+    }else if(m.t==='again'&&room.done){room.secret=pick(room.lang);room.guesses=[];room.done=false;room.won=false;bcast(room);}
+  });
+  ws.on('close',()=>{if(!room)return;room.players.delete(ws);if(room.players.size===0)setTimeout(()=>{if(room.players.size===0)rooms.delete(room.code);},600000);else bcast(room);});
+});
+srv.listen(PORT,()=>console.log('razom on',PORT));
