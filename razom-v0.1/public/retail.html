@@ -1,0 +1,122 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Retail Rush</title><meta name="theme-color" content="#14161f">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:#14161f;color:#e8eaf3;font-family:-apple-system,system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)}
+#app{max-width:480px;margin:0 auto;padding:10px 0}
+h1{margin:6px 0;font-size:22px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px}
+.bar{height:8px;background:#262b3d;border-radius:5px;overflow:hidden;margin:4px 0}
+.bar i{display:block;height:100%;background:#4c6fff;transition:width .1s}
+.zone{background:#1d2133;border:2px solid #2b3150;border-radius:14px;padding:10px;margin:8px 0;cursor:pointer;min-height:92px}
+.zone.sel{border-color:#ffb020}
+.zone h3{margin:0 0 4px;font-size:15px;display:flex;justify-content:space-between}
+.staff{display:inline-block;font-size:30px;margin:2px 4px;padding:2px 6px;border-radius:10px;background:#2a3047;border:2px solid transparent}
+.staff.sel{border-color:#ffb020;background:#3a3350}
+.stat{font-size:13px;color:#aeb4cc}
+.q{font-size:20px;letter-spacing:-2px;min-height:26px;word-break:break-all}
+#ev{min-height:22px;color:#ffb020;font-weight:700;text-align:center;font-size:15px}
+button{border:0;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700;background:#4c6fff;color:#fff;cursor:pointer}
+button.g{background:#2a3047}button:disabled{opacity:.4}
+.card{background:#1d2133;border-radius:14px;padding:14px;margin:10px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
+.hint{font-size:13px;color:#aeb4cc;line-height:1.4}
+.stars{font-size:34px;text-align:center}
+.red{color:#ff6b6b}.grn{color:#5ee08a}
+</style></head><body><div id="app"></div>
+<script>
+const $=id=>document.getElementById(id);
+const T={uk:{title:'Retail Rush',sub:'Врятуй зміну! Став людей туди, де зараз гаряче.',start:'Почати зміну',shift:'Зміна',left:'Залишилось',kassa:'Каса',hall:'Зал',sklad:'Склад',queue:'Черга',shelf:'Полиця',back:'Підсобка',dock:'Розвантаження',lost:'Втрачено',wo:'Списання',money:'Виручка',goal:'Ціль',rush:'⚡ Пік покупців!',truck:'🚚 Приїхала фура!',sick:'🤒 Хтось пішов на лікарняний',tip:'Торкнись працівника, потім зони. Дивись на червоні показники.',res:'Підсумок зміни',next:'Далі',retry:'Ще раз',shop:'Покращення',buy:'Купити',cash:'Гроші',up1:'Швидка каса',up2:'Більша полиця',up3:'Сканер: клієнти терплячіші',up4:'4-й співробітник',done:'Вітаю! Ти пройшов усі зміни',reset:'Почати спочатку',sold:'Обслужено',lang:'RU'},
+ru:{title:'Retail Rush',sub:'Спаси смену! Ставь людей туда, где сейчас горячо.',start:'Начать смену',shift:'Смена',left:'Осталось',kassa:'Касса',hall:'Зал',sklad:'Склад',queue:'Очередь',shelf:'Полка',back:'Подсобка',dock:'Разгрузка',lost:'Потеряно',wo:'Списания',money:'Выручка',goal:'Цель',rush:'⚡ Пик покупателей!',truck:'🚚 Приехала фура!',sick:'🤒 Кто-то ушёл на больничный',tip:'Коснись сотрудника, потом зоны. Следи за красными показателями.',res:'Итог смены',next:'Дальше',retry:'Ещё раз',shop:'Улучшения',buy:'Купить',cash:'Деньги',up1:'Быстрая касса',up2:'Больше полка',up3:'Сканер: клиенты терпеливее',up4:'4-й сотрудник',done:'Поздравляю! Все смены пройдены',reset:'Начать сначала',sold:'Обслужено',lang:'UK'}};
+let lang=localStorage.rr_lang||((navigator.language||'').startsWith('uk')?'uk':'ru');
+const t=k=>T[lang][k];
+let S;try{S=JSON.parse(localStorage.rr_save)}catch(e){}
+S=S||{lvl:1,cash:0,up:[0,0,0,0],best:{}};
+const save=()=>{try{localStorage.rr_save=JSON.stringify(S)}catch(e){}};
+const UPC=[[60,140,260],[60,140,260],[80,180,320],[400]];
+let G=null,timer=null;
+const ZN=['kassa','hall','sklad'],ZI={kassa:'🛒',hall:'🧺',sklad:'📦'};
+
+function lvlCfg(l){return{dur:90,rate:0.4+l*0.07,goal:Math.round(200+l*25),price:[8,16],events:l>=2?1+(l>3?1:0)+(l>6?1:0):0,trucks:1+(l>4?1:0)}}
+
+function menu(){clearInterval(timer);G=null;
+ $('app').innerHTML=`<div class="top"><h1>🏪 ${t('title')}</h1><button class="g" onclick="setLang()">${t('lang')}</button></div>
+ <div class="card"><div class="hint">${t('sub')}</div><div class="hint" style="margin-top:6px">${t('tip')}</div></div>
+ <div class="card"><div class="row"><b>${t('shift')} ${Math.min(S.lvl,10)}/10</b><span>💰 ${S.cash}</span></div>
+ ${S.lvl>10?`<div class="stars">🏆</div><div class="hint">${t('done')}</div><button onclick="resetAll()">${t('reset')}</button>`:`<button onclick="startShift()" style="width:100%">${t('start')}</button>`}</div>
+ ${shopHtml()}`}
+function setLang(){lang=lang==='uk'?'ru':'uk';localStorage.rr_lang=lang;menu()}
+function resetAll(){S={lvl:1,cash:0,up:[0,0,0,0],best:{}};save();menu()}
+function shopHtml(){const n=['up1','up2','up3','up4'];let h=`<div class="card"><b>${t('shop')}</b>`;
+ n.forEach((k,i)=>{const lv=S.up[i],c=UPC[i][lv];h+=`<div class="row"><span>${t(k)} <span class="hint">(${lv}/${UPC[i].length})</span></span><button ${c===undefined||S.cash<c?'disabled':''} onclick="buy(${i})">${c===undefined?'MAX':t('buy')+' '+c}</button></div>`});
+ return h+'</div>'}
+function buy(i){const c=UPC[i][S.up[i]];if(c===undefined||S.cash<c)return;S.cash-=c;S.up[i]++;save();menu()}
+
+function startShift(){
+ const c=lvlCfg(S.lvl),nst=S.up[3]?4:3,cap=8+S.up[1]*3;
+ G={c,t:c.dur,staff:Array.from({length:nst},(_,i)=>({z:['kassa','hall','sklad'][i%3]})),
+  sel:null,queue:[],shelf:cap*0.7,cap,back:10,dock:0,dockAge:0,money:0,served:0,lost:0,wo:0,accKassa:0,accHall:0,accSklad:0,
+  patience:14+S.up[2]*5,serveT:1.7-S.up[0]*0.3,ev:'',evT:0,rush:0,
+  evTimes:[],trucks:[]};
+ for(let i=0;i<c.events;i++)G.evTimes.push(15+Math.random()*60);
+ for(let i=0;i<c.trucks;i++)G.trucks.push(10+i*35+Math.random()*20);
+ render();clearInterval(timer);timer=setInterval(tick,100)}
+
+function cnt(z){return G.staff.filter(s=>s.z===z).length}
+function tick(){const dt=.1;G.t-=dt;
+ // events
+ G.evTimes=G.evTimes.filter(x=>{if(90-G.t>=x){if(Math.random()<.7){G.rush=8;msg(t('rush'))}else{const s=G.staff.find(s=>s.z!=='kassa');if(G.staff.length>2){G.sick=G.staff.pop();G.sickT=10;msg(t('sick'))}else G.rush=8}return false}return true});
+ G.trucks=G.trucks.filter(x=>{if(90-G.t>=x){G.dock+=4;G.dockAge=G.dockAge||0.01;msg(t('truck'));return false}return true});
+ if(G.sick){G.sickT-=dt;if(G.sickT<=0){G.staff.push({z:'sklad'});G.sick=null}}
+ if(G.evT>0){G.evT-=dt;if(G.evT<=0)G.ev=''}
+ if(G.rush>0)G.rush-=dt;
+ // arrivals
+ const rate=G.c.rate*(G.rush>0?2.2:1);
+ if(Math.random()<rate*dt){if(G.shelf>=1){G.shelf-=1;G.queue.push(G.patience)}else G.lost++}
+ // queue patience
+ G.queue=G.queue.map(p=>p-dt).filter(p=>{if(p<=0){G.lost++;return false}return true});
+ // kassa
+ G.accKassa+=cnt('kassa')*dt/G.serveT;
+ while(G.accKassa>=1){G.accKassa-=1;if(G.queue.length){G.queue.shift();G.served++;G.money+=G.c.price[0]+Math.floor(Math.random()*(G.c.price[1]-G.c.price[0]+1))}else{G.accKassa=0;break}}
+ // hall: move back->shelf
+ G.accHall+=cnt('hall')*dt/1.2;
+ while(G.accHall>=1){G.accHall-=1;if(G.back>=1&&G.shelf<G.cap){G.back-=1;G.shelf+=1}else{G.accHall=0;break}}
+ // sklad: unload dock -> back
+ G.accSklad+=cnt('sklad')*dt/2.5;
+ while(G.accSklad>=1){G.accSklad-=1;if(G.dock>=1){G.dock-=1;G.back+=4}else{G.accSklad=0;break}}
+ if(G.dock>0){G.dockAge+=dt;if(G.dockAge>22){G.wo+=G.dock;G.dock=0;G.dockAge=0}}else G.dockAge=0;
+ G.back=Math.min(G.back,30);
+ if(G.t<=0){end();return}
+ render()}
+function msg(m){G.ev=m;G.evT=3}
+
+function selStaff(i){G.sel=G.sel===i?null:i;render()}
+function toZone(z){if(G.sel!==null&&G.staff[G.sel]){G.staff[G.sel].z=z;G.sel=null;render()}}
+
+function render(){
+ const z={kassa:[],hall:[],sklad:[]};G.staff.forEach((s,i)=>z[s.z].push(`<span class="staff ${G.sel===i?'sel':''}" onpointerdown="event.stopPropagation();selStaff(${i})">${['🧑‍💼','👩‍💼','🧑‍🔧','👨‍💼'][i]}</span>`));
+ const goalP=Math.min(100,G.money/G.c.goal*100);
+ const info={kassa:`${t('queue')}: <span class="q ${G.queue.length>6?'red':''}">${'🙂'.repeat(Math.min(G.queue.length,18))||'—'}</span>`,
+  hall:`${t('shelf')}: ${Math.floor(G.shelf)}/${G.cap} <div class="bar"><i style="width:${G.shelf/G.cap*100}%;background:${G.shelf<2?'#ff6b6b':'#4c6fff'}"></i></div>`,
+  sklad:`${t('dock')}: <b class="${G.dock>0?'red':''}">${G.dock}📦</b> · ${t('back')}: ${Math.floor(G.back)}`};
+ $('app').innerHTML=`<div class="top"><span>${t('shift')} ${S.lvl}</span><span>⏱ ${Math.ceil(G.t)}</span><span>💰 ${G.money}/${G.c.goal}</span></div>
+ <div class="bar"><i style="width:${goalP}%;background:#5ee08a"></i></div><div id="ev">${G.ev||'&nbsp;'}</div>
+ ${ZN.map(k=>`<div class="zone ${G.sel!==null?'sel':''}" onpointerdown="toZone('${k}')"><h3><span>${ZI[k]} ${t(k)}</span><span class="stat">${z[k].length}</span></h3><div>${z[k].join('')}</div><div class="stat">${info[k]}</div></div>`).join('')}
+ <div class="stat" style="text-align:center">${t('sold')}: ${G.served} · ${t('lost')}: <span class="red">${G.lost}</span> · ${t('wo')}: <span class="red">${G.wo}</span></div>`}
+
+function end(){clearInterval(timer);const m=G.money,goal=G.c.goal;
+ const stars=m>=goal*1.5?3:m>=goal*1.2?2:m>=goal?1:0;
+ const earn=Math.round(m*0.5);const win=stars>0;
+ if(win){S.cash+=earn;S.lvl=Math.max(S.lvl,Math.min(11,S.lvl+1));S.best[S.lvl-1]=Math.max(S.best[S.lvl-1]||0,stars);save()}
+ const lv=S.lvl;
+ $('app').innerHTML=`<div class="card"><h1>${t('res')}</h1><div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+ <div class="row"><span>${t('money')}</span><b class="${win?'grn':'red'}">${m} / ${goal}</b></div>
+ <div class="row"><span>${t('sold')}</span><b>${G.served}</b></div><div class="row"><span>${t('lost')}</span><b class="red">${G.lost}</b></div><div class="row"><span>${t('wo')}</span><b class="red">${G.wo}</b></div>
+ ${win?`<div class="row"><span>${t('cash')}</span><b class="grn">+${earn}</b></div>`:''}</div>
+ <button style="width:100%;margin:6px 0" onclick="${win&&lv<=10?'startShift()':win?'menu()':'startShift()'}">${win?(lv<=10?t('next'):'🏆'):t('retry')}</button>
+ <button class="g" style="width:100%" onclick="menu()">☰</button>`;
+ if(win&&S.lvl>10)save()}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+menu();
+</script></body></html>
