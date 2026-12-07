@@ -1,0 +1,186 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Тренажер персоналу · демо</title><meta name="theme-color" content="#0f1320">
+<style>
+:root{--b:#14a85a;--b2:#0b7a40;--bl:#e3f6ec;--ink:#1b2133;--mut:#6b7389;--bg:#f2f5fa;--card:#fff;--red:#e5484d;--amb:#f5a524}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%}
+body{background:#0f1320;font-family:-apple-system,"SF Pro Text",system-ui,Segoe UI,Roboto,sans-serif;color:var(--ink);display:flex;justify-content:center}
+#phone{width:100%;max-width:430px;height:100vh;height:100dvh;background:var(--bg);position:relative;display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:520px){body{align-items:center}#phone{height:min(900px,96vh);border-radius:38px;box-shadow:0 0 0 10px #1c2236,0 30px 80px #000a}}
+#top{padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:linear-gradient(135deg,var(--b),var(--b2));color:#fff;display:flex;align-items:center;gap:10px;flex:0 0 auto}
+#top .t{flex:1;font-weight:800;font-size:17px;line-height:1.15}#top .s{font-size:11px;opacity:.85;font-weight:500}
+.ib{width:34px;height:34px;border-radius:50%;background:#ffffff26;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex:0 0 auto}
+#scr{flex:1;overflow-y:auto;padding:14px 14px 90px}
+.card{background:var(--card);border-radius:18px;padding:14px;margin:0 0 12px;box-shadow:0 2px 10px #1b21330d}
+h2{margin:2px 0 10px;font-size:19px}h3{margin:0 0 6px;font-size:16px}
+.mut{color:var(--mut);font-size:13px;line-height:1.4}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:700;background:var(--b);color:#fff;cursor:pointer;margin:8px 0;font-family:inherit}
+.btn.g{background:#e8ecf4;color:var(--ink)}.btn.r{background:var(--red)}.btn.a{background:var(--amb);color:#201400}.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.mod{display:flex;gap:12px;align-items:center;cursor:pointer}
+.mod .ic{width:54px;height:54px;border-radius:16px;background:var(--bl);display:flex;align-items:center;justify-content:center;font-size:28px;flex:0 0 auto}
+.pill{display:inline-block;padding:3px 9px;border-radius:99px;background:var(--bl);color:var(--b2);font-size:12px;font-weight:700}
+.pill.r{background:#fde8e8;color:var(--red)}.pill.a{background:#fff1d6;color:#9a6200}
+.bar{height:8px;border-radius:5px;background:#e3e8f1;overflow:hidden}.bar i{display:block;height:100%;background:var(--b);border-radius:5px}
+.ok{color:var(--b2)}.bad{color:var(--red)}
+.demo{position:absolute;top:calc(env(safe-area-inset-top) + 64px);right:-34px;transform:rotate(35deg);background:#f5a524;color:#201400;font-size:10px;font-weight:800;padding:2px 36px;z-index:3;pointer-events:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #0004;z-index:9;max-height:80%;overflow:auto;animation:up .22s ease}
+.shade{position:absolute;inset:0;background:#0006;z-index:8}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pulse{0%{r:11;opacity:.9}100%{r:22;opacity:0}}
+@keyframes scan{0%{top:6%}100%{top:86%}}
+.hs{cursor:pointer}.hs circle.p{animation:pulse 1.4s infinite;fill:#ffb020}
+.tsd{background:#252a38;border-radius:26px;padding:14px 12px 16px;margin:6px auto 12px;max-width:310px;box-shadow:0 8px 24px #0003}
+.tsd .scr{background:#cfe9d4;border-radius:10px;padding:10px;min-height:220px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#14301c;position:relative;overflow:hidden}
+.tsd .keys{display:flex;gap:8px;margin-top:10px;justify-content:center}.tsd .keys span{width:48px;height:20px;border-radius:10px;background:#f08a24;display:block}
+.line{display:flex;justify-content:space-between;padding:7px 4px;border-bottom:1px dashed #14301c44;cursor:pointer}
+.line.sel{background:#14301c22}
+.scanline{position:absolute;left:8%;right:8%;height:3px;background:#e5484d;box-shadow:0 0 12px #e5484d;animation:scan 1.1s linear infinite alternate}
+.toast{position:absolute;left:14px;right:14px;bottom:16px;padding:12px 14px;border-radius:14px;color:#fff;font-weight:700;z-index:7;animation:up .2s ease}
+.toast.ok{background:var(--b2)}.toast.bad{background:var(--red)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:260px;margin:8px auto}
+.keypad button{border:0;border-radius:14px;padding:14px 0;font-size:20px;font-weight:700;background:#e8ecf4;cursor:pointer;font-family:inherit}
+.dots{display:flex;gap:10px;justify-content:center;margin:10px}.dots i{width:14px;height:14px;border-radius:50%;background:#d6dce8}.dots i.f{background:var(--b)}
+.chip2{display:inline-block;padding:9px 12px;border-radius:12px;background:#e8ecf4;margin:4px 4px 0 0;font-size:14px;font-weight:600;cursor:pointer}
+.chip2.on{background:var(--b);color:#fff}
+.ord{display:flex;gap:8px;align-items:center;padding:12px;border-radius:12px;background:#f1f4fa;margin:6px 0;font-weight:600;cursor:pointer}
+.ord b{width:24px;height:24px;border-radius:50%;background:var(--b);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex:0 0 auto}
+input[type=number]{width:100%;padding:10px;border:2px solid #dbe1ee;border-radius:12px;font-size:16px;font-family:inherit}
+label{font-size:12.5px;color:var(--mut);font-weight:600;display:block;margin:10px 0 4px}
+.kpi{font-size:26px;font-weight:800}
+.tab{position:absolute;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #e3e8f1;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tab div{flex:1;text-align:center;font-size:11px;color:var(--mut);padding:4px;cursor:pointer;font-weight:600}.tab div.on{color:var(--b2)}.tab div span{display:block;font-size:20px}
+</style></head><body><div id="phone">
+<div id="top"><div class="t" id="tt">Тренажер персоналу<div class="s" id="ts">Демо-версія · мережа А</div></div><div class="ib" id="th" title="Бренд мережі">🎨</div></div>
+<div class="demo">ДЕМО</div>
+<div id="scr"></div>
+<div class="tab"><div id="t1" class="on"><span>🏠</span>Навчання</div><div id="t2"><span>🔎</span>Довідник</div><div id="t3"><span>📊</span>Кабінет</div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const THEMES=[['Мережа А','#14a85a','#0b7a40','#e3f6ec'],['Мережа Б','#2563eb','#1d3f9e','#e3ecff'],['Мережа В','#f26b1d','#b34a0a','#ffeadb']];
+let th=0,tab=1,S={done:{rc:0,cash:0},xp:0};
+function applyTheme(){const t=THEMES[th];const r=document.documentElement.style;r.setProperty('--b',t[1]);r.setProperty('--b2',t[2]);r.setProperty('--bl',t[3]);$('ts').textContent='Демо-версія · '+t[0].toLowerCase()}
+$('th').onclick=()=>{th=(th+1)%3;applyTheme()};
+function setTab(n){tab=n;[1,2,3].forEach(i=>$('t'+i).classList.toggle('on',i===n));({1:home,2:guide,3:cabinet})[n]()}
+$('t1').onclick=()=>setTab(1);$('t2').onclick=()=>setTab(2);$('t3').onclick=()=>setTab(3);
+function title(t,s){$('tt').firstChild.textContent=t;}
+const sh=(html)=>{const p=$('phone'),a=document.createElement('div');a.className='shade';a.onclick=cl;const b=document.createElement('div');b.className='sheet';b.innerHTML=html;p.appendChild(a);p.appendChild(b);function cl(){a.remove();b.remove()}b.cl=cl;return b};
+const toast=(t,k)=>{const x=document.createElement('div');x.className='toast '+k;x.textContent=t;$('phone').appendChild(x);setTimeout(()=>x.remove(),1700)};
+
+// ---------------- HOME ----------------
+function home(){title('Тренажер персоналу');const tot=S.done.rc+S.done.cash;
+ $('scr').innerHTML=`<div class="card"><div class="row" style="align-items:center"><div style="flex:2"><h2>Доброго ранку, Олексію 👋</h2><div class="mut">План на сьогодні: 15–20 хвилин. Тут тільки приклад: у продукті інструкції вашої мережі.</div></div><div style="text-align:center;flex:1"><div class="kpi">${S.xp}</div><div class="mut">очок</div></div></div>
+ <div class="bar" style="margin-top:10px"><i style="width:${tot/2*100}%"></i></div><div class="mut" style="margin-top:4px">Пройдено ${tot} з 2 модулів дня</div></div>
+ <div class="card mod" onclick="rcStart()"><div class="ic">🚚</div><div style="flex:1"><h3>Приймання товару</h3><div class="mut">Рампа → ТСД → сканування й групи товару</div></div>${S.done.rc?'<span class="pill">✓ пройдено</span>':'<span class="pill a">12 хв</span>'}</div>
+ <div class="card mod" onclick="cashStart()"><div class="ic">🧾</div><div style="flex:1"><h3>Відкриття зміни та каса</h3><div class="mut">Вхід у касу, перерахунок готівки, фрази з гостем</div></div>${S.done.cash?'<span class="pill">✓ пройдено</span>':'<span class="pill a">8 хв</span>'}</div>
+ <div class="card mod" onclick="setTab(2)"><div class="ic">🔎</div><div style="flex:1"><h3>Довідник товару</h3><div class="mut">Натисни на товар на полиці: що сказати гостю, чим замінити</div></div><span class="pill">постійно</span></div>
+ <div class="card mut">🔒 Усі правила, сценарії й дані в цьому демо — приклад для показу. Для кожної мережі вони замінюються її власними інструкціями, товарною базою та стилем.</div>`}
+
+// ---------------- RECEIVING ----------------
+let rc;
+function rcStart(){rc={step:1,seen:{},idx:0,ans:[],sel:null,scanned:false};rcStep()}
+function rcStep(){title('Приймання товару');({1:rcDock,2:rcTsd,3:rcItems,4:rcResult})[rc.step]()}
+function dockSvg(){return`<svg viewBox="0 0 360 230" width="100%" style="border-radius:16px;display:block">
+<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0ff"/><stop offset="1" stop-color="#eaf4ff"/></linearGradient></defs>
+<rect width="360" height="230" fill="url(#sk)"/><rect y="160" width="360" height="70" fill="#8a909e"/><rect y="160" width="360" height="6" fill="#6b7180"/>
+<rect x="0" y="40" width="130" height="122" fill="#d9dde8"/><rect x="10" y="62" width="110" height="98" rx="4" fill="#9aa2b6"/><g fill="#838ba0"><rect x="14" y="66" width="102" height="10"/><rect x="14" y="82" width="102" height="10"/><rect x="14" y="98" width="102" height="10"/><rect x="14" y="114" width="102" height="10"/><rect x="14" y="130" width="102" height="10"/><rect x="14" y="146" width="102" height="10"/></g>
+<text x="65" y="54" font-size="11" font-weight="800" fill="#4b5469" text-anchor="middle">РАМПА 2</text>
+<rect x="128" y="64" width="222" height="104" rx="8" fill="#f3f5f9" stroke="#c4cad8" stroke-width="3"/><rect x="128" y="64" width="222" height="12" fill="var(--b)"/>
+<rect x="136" y="84" width="206" height="76" rx="4" fill="#2b3042"/>
+<g><rect x="146" y="110" width="52" height="50" fill="#d9b27a"/><rect x="146" y="110" width="52" height="50" fill="none" stroke="#a9834e" stroke-width="2"/><rect x="146" y="124" width="52" height="3" fill="#a9834e"/><rect x="206" y="104" width="52" height="56" fill="#e2bd86"/><rect x="206" y="104" width="52" height="56" fill="none" stroke="#a9834e" stroke-width="2"/><path d="M206 104l16 14-6 12 20 6-10 12" stroke="#7b5b30" stroke-width="2" fill="none"/><rect x="266" y="112" width="52" height="48" fill="#d9b27a"/><rect x="266" y="112" width="52" height="48" fill="none" stroke="#a9834e" stroke-width="2"/></g>
+<rect x="334" y="78" width="14" height="78" fill="#cdd3e0"/><circle cx="341" cy="118" r="5" fill="#f5a524"/>
+<circle cx="170" cy="190" r="14" fill="#2a2e3b"/><circle cx="170" cy="190" r="6" fill="#aab"/><circle cx="300" cy="190" r="14" fill="#2a2e3b"/><circle cx="300" cy="190" r="6" fill="#aab"/>
+<g class="hs" onclick="rcInsp('seal')"><circle class="p" cx="341" cy="118" r="11"/><circle cx="341" cy="118" r="11" fill="#ffb020" opacity=".9"/><text x="341" y="122" font-size="12" text-anchor="middle" fill="#201400" font-weight="800">1</text></g>
+<g class="hs" onclick="rcInsp('pack')"><circle class="p" cx="232" cy="122" r="11"/><circle cx="232" cy="122" r="11" fill="#ffb020" opacity=".9"/><text x="232" y="126" font-size="12" text-anchor="middle" fill="#201400" font-weight="800">2</text></g>
+<g class="hs" onclick="rcInsp('doc')"><circle class="p" cx="70" cy="140" r="11"/><circle cx="70" cy="140" r="11" fill="#ffb020" opacity=".9"/><text x="70" y="144" font-size="12" text-anchor="middle" fill="#201400" font-weight="800">3</text></g>
+</svg>`}
+const INSP={seal:['Пломба на дверях','Номер пломби на дверях: <b>№ 4471093</b><br>У накладній: <b>№ 4471093</b>. Збігається ✓'],
+ pack:['Стан паллет','Паллета №2: <b>роздерта плівка, продавлений кут коробок</b>. Паллети №1 і №3 без пошкоджень.'],
+ doc:['Накладна','Накладна: <b>3 позиції, 144 одиниці</b>. Печатка й підпис водія є. Дата — сьогоднішня.']};
+function rcInsp(k){rc.seen[k]=1;const b=sh(`<h3>${INSP[k][0]}</h3><div style="margin:8px 0 14px">${INSP[k][1]}</div><button class="btn">Зрозуміло</button>`);b.querySelector('button').onclick=()=>{b.cl();rcDock()}}
+function rcDock(){const n=Object.keys(rc.seen).length;
+ $('scr').innerHTML=`<div class="card"><div class="pill">Крок 1 з 3 · Рампа</div><h2 style="margin-top:8px">Машина на рампі</h2><div class="mut">Огляньте три точки (торкніться оранжевих кружків). Потім ухваліть рішення.</div></div>
+ <div class="card" style="padding:8px">${dockSvg()}<div class="mut" style="padding:8px 4px 2px">Оглянуто: ${n} із 3</div></div>
+ <div class="card"><h3>Ваше рішення</h3><button class="btn" ${n<3?'disabled':''} onclick="rcDec('accept')">✅ Прийняти без зауважень</button><button class="btn a" ${n<3?'disabled':''} onclick="rcDec('act')">📝 Прийняти з актом про розбіжність</button><button class="btn r" ${n<3?'disabled':''} onclick="rcDec('reject')">⛔ Відмовитись від поставки</button></div>`}
+function rcDec(d){if(d==='act'){S.xp+=30;toast('Вірно: пошкоджена паллета фіксується актом','ok');setTimeout(()=>{rc.step=2;rcStep()},900)}
+ else{const b=sh(`<h3>${d==='accept'?'Не зовсім':'Занадто різко'}</h3><div style="margin:8px 0 14px">${d==='accept'?'Паллета №2 пошкоджена. Якщо прийняти «без зауважень», відповідальність за брак ляже на магазин.':'Пошкоджена лише одна паллета з трьох. Правильно прийняти решту й оформити акт про розбіжність на пошкоджену.'}</div><button class="btn">Спробувати ще раз</button>`);b.querySelector('button').onclick=()=>b.cl()}}
+function rcTsd(){const L=[['Шампунь 400 мл',48,48],['Крем для рук',36,36],['Туш для вій',60,54]];
+ const draw=()=>{$('scr').innerHTML=`<div class="card"><div class="pill">Крок 2 з 3 · ТСД</div><h2 style="margin-top:8px">Скануємо палету</h2><div class="mut">Відскануйте QR-код палети й знайдіть позицію, де факт не збігається з накладною.</div></div>
+ <div class="tsd"><div class="scr" id="sc">${rc.scanned?`<div style="font-weight:800;margin-bottom:6px">ПАЛЕТА №1 · ПРИЙМАННЯ</div><div class="line" style="font-weight:800;cursor:default"><span>Товар</span><span>накл./факт</span></div>${L.map((l,i)=>`<div class="line ${rc.sel===i?'sel':''}" onclick="rc.sel=${i};rcTsdRedraw()"><span>${l[0]}</span><span>${l[1]} / ${l[2]}</span></div>`).join('')}<div style="margin-top:12px;color:#14301c99">Торкніться рядка з розбіжністю, потім «Зберегти».</div>`:`<div style="text-align:center;padding-top:60px;font-weight:700">Наведіть на QR-код палети</div>${rc.scanning?'<div class="scanline"></div>':''}`}</div><div class="keys"><span></span><span></span><span></span></div></div>
+ ${rc.scanned?`<button class="btn" onclick="rcTsdSave()">💾 Зберегти приймання</button>`:`<button class="btn" onclick="rcScan()">📷 Сканувати QR палети</button>`}`};
+ rcTsdRedraw=draw;draw()}
+let rcTsdRedraw=()=>{};
+function rcScan(){rc.scanning=true;rcTsdRedraw();setTimeout(()=>{rc.scanning=false;rc.scanned=true;rcTsdRedraw()},1300)}
+function rcTsdSave(){if(rc.sel===2){S.xp+=30;toast('Вірно: недостача 6 туш зафіксована','ok');setTimeout(()=>{rc.step=3;rc.idx=0;rcStep()},900)}else toast(rc.sel===null?'Спершу оберіть позицію з розбіжністю':'Тут кількість збігається. Шукайте іншу','bad')}
+const ITEMS=[['🧴','Шампунь 400 мл','щодня','низька','великий'],['💄','Помада преміум','щодня','висока','малий'],['🧼','Мило господарське','раз на місяць','низька','великий'],['🪒','Леза для гоління, набір','раз на тиждень','висока','малий'],['🧽','Губки кухонні','раз на тиждень','низька','малий'],['🧴','Крем-догляд преміум','раз на місяць','висока','малий']];
+const grp=i=>i[2]==='щодня'?'A':i[2]==='раз на тиждень'?'B':'C',risk=i=>i[3]==='висока'&&i[4]==='малий';
+function rcItems(){const it=ITEMS[rc.idx];const a=rc.cur||(rc.cur={g:null,r:null,c:null});
+ const chips=(k,opts)=>opts.map(o=>`<span class="chip2 ${a[k]===o[0]?'on':''}" onclick="rc.cur.${k}='${o[0]}';rcItems()">${o[1]}</span>`).join('');
+ $('scr').innerHTML=`<div class="card"><div class="pill">Крок 3 з 3 · Сканування товару · ${rc.idx+1}/${ITEMS.length}</div><div class="bar" style="margin-top:10px"><i style="width:${rc.idx/ITEMS.length*100}%"></i></div></div>
+ <div class="card" style="text-align:center"><div style="font-size:74px">${it[0]}</div><h2>${it[1]}</h2><div class="mut">Продажі: <b>${it[2]}</b> · Ціна: <b>${it[3]}</b> · Розмір: <b>${it[4]}</b></div></div>
+ <div class="card"><h3>Група за оборотністю</h3>${chips('g',[['A','A · швидка'],['B','B · середня'],['C','C · повільна']])}<h3 style="margin-top:14px">Група ризику (крадіжки)?</h3>${chips('r',[['y','Так'],['n','Ні']])}<h3 style="margin-top:14px">Чіпувати?</h3>${chips('c',[['y','Так'],['n','Ні']])}
+ <div class="mut" style="margin-top:12px">📌 Правила демо: A — щодня, B — щотижня, C — щомісяця. Ризик — висока ціна й малий розмір. Чіпуємо те, що в групі ризику.</div></div>
+ <button class="btn" ${a.g&&a.r&&a.c?'':'disabled'} onclick="rcNext()">Підтвердити</button>`}
+function rcNext(){const it=ITEMS[rc.idx],a=rc.cur,ok=[a.g===grp(it),(a.r==='y')===risk(it),(a.c==='y')===risk(it)];rc.ans.push({it,a,ok});rc.cur=null;
+ if(ok.every(x=>x)){S.xp+=10;toast('Все вірно','ok')}else toast('Є помилки: подивимось у підсумку','bad');
+ setTimeout(()=>{rc.idx++;if(rc.idx>=ITEMS.length){rc.step=4}rcStep()},600)}
+function rcResult(){const tot=rc.ans.length*3,ok=rc.ans.reduce((s,x)=>s+x.ok.filter(Boolean).length,0);S.done.rc=1;
+ const bad=rc.ans.filter(x=>x.ok.some(v=>!v));
+ $('scr').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:56px">${ok===tot?'🏆':ok/tot>.7?'👍':'📚'}</div><h2>Приймання завершено</h2><div class="kpi">${Math.round(ok/tot*100)}%</div><div class="mut">правильних відповідей на сканування</div></div>
+ ${bad.length?`<div class="card"><h3>Над чим попрацювати</h3>${bad.map(x=>`<div class="mut" style="margin:8px 0"><b>${x.it[0]} ${x.it[1]}</b>: правильно — група ${grp(x.it)}, ризик ${risk(x.it)?'так':'ні'}, чіп ${risk(x.it)?'так':'ні'}</div>`).join('')}</div>`:'<div class="card ok"><b>Без помилок. Можна приймати самостійно.</b></div>'}
+ <button class="btn" onclick="setTab(1)">До навчання</button>`}
+
+// ---------------- CASH ----------------
+let cs;
+function cashStart(){cs={step:1,pin:'',ord:[],cnt:''};cashStep()}
+function cashStep(){title('Відкриття зміни та каса');({1:cashPin,2:cashCount,3:cashTalk,4:cashDone})[cs.step]()}
+function pad(onKey){return`<div class="keypad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button onclick="${onKey}('${k}')">${k}</button>`).join('')}</div>`}
+function cashPin(){$('scr').innerHTML=`<div class="card"><div class="pill">Крок 1 з 3 · Вхід у касу</div><h2 style="margin-top:8px">Введіть PIN-код касира</h2><div class="mut">У демо PIN: 1234. Ніколи не передавайте свій PIN колегам.</div><div class="dots">${[0,1,2,3].map(i=>`<i class="${cs.pin.length>i?'f':''}"></i>`).join('')}</div>${pad('pinKey')}</div>`}
+function pinKey(k){if(k==='⌫')cs.pin=cs.pin.slice(0,-1);else if(k==='OK'){if(cs.pin==='1234'){S.xp+=10;toast('Вхід виконано','ok');cs.step=2;setTimeout(cashStep,700);return}else{toast('Невірний PIN','bad');cs.pin=''}}else if(cs.pin.length<4)cs.pin+=k;cashPin()}
+function cashCount(){$('scr').innerHTML=`<div class="card"><div class="pill">Крок 2 з 3 · Розмінний фонд</div><h2 style="margin-top:8px">Перерахуйте готівку в касі</h2><div class="mut">У шухляді: 5 × 200 ₴, 3 × 100 ₴, 2 × 50 ₴, 4 × 20 ₴. Введіть загальну суму.</div><div style="font-size:34px;text-align:center;margin:10px">${'💵'.repeat(5)}<br>${'💵'.repeat(3)}${'💴'.repeat(2)}${'🪙'.repeat(4)}</div><div class="kpi" style="text-align:center">${cs.cnt||'0'} ₴</div>${pad('cntKey')}</div>`}
+function cntKey(k){if(k==='⌫')cs.cnt=cs.cnt.slice(0,-1);else if(k==='OK'){if(+cs.cnt===1480){S.xp+=20;toast('Сума вірна: 1480 ₴. Підтверджено у журналі','ok');cs.step=3;setTimeout(cashStep,800);return}else{toast('Не збігається. Перерахуйте: 5×200 + 3×100 + 2×50 + 4×20','bad');cs.cnt=''}}else if(cs.cnt.length<5)cs.cnt+=k;cashCount()}
+const PH=['Вітаю! Чим можу допомогти?','Картка лояльності є?','До сплати 480 гривень.','Готівкою чи карткою?','Дякую за покупку, гарного дня!'];
+function cashTalk(){const sh2=cs.shuf||(cs.shuf=[2,0,4,3,1]);
+ $('scr').innerHTML=`<div class="card"><div class="pill">Крок 3 з 3 · Обслуговування гостя</div><h2 style="margin-top:8px">Розставте фрази у правильному порядку</h2><div class="mut">Торкайтесь фраз у тому порядку, у якому ви говорите з гостем.</div></div>
+ <div class="card">${sh2.map(i=>{const pos=cs.ord.indexOf(i);return`<div class="ord" onclick="talkTap(${i})"><b style="${pos<0?'background:#c3cadb':''}">${pos<0?'':pos+1}</b>${PH[i]}</div>`}).join('')}</div>`}
+function talkTap(i){if(cs.ord.includes(i))return;const need=cs.ord.length;if(i===need){cs.ord.push(i);if(cs.ord.length===5){S.xp+=20;toast('Ідеально: стандарт обслуговування','ok');cs.step=4;setTimeout(cashStep,900);return}cashTalk()}else{toast('Не той порядок: спробуйте ще','bad');cs.ord=[];cashTalk()}}
+function cashDone(){S.done.cash=1;$('scr').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:56px">🏆</div><h2>Зміна відкрита</h2><div class="mut">Вхід у касу, готівка й діалог з гостем пройдені.</div></div><button class="btn" onclick="setTab(1)">До навчання</button>`}
+
+// ---------------- GUIDE ----------------
+const PROD=[['🧴','Шампунь «Лумі» 400 мл','Країна: демо-країна','Для щоденного використання, без сульфатів.','«Це м’який шампунь для щоденного миття, підходить для чутливої шкіри голови.»','«Лумі Сила» (для пошкодженого волосся)',70,32,'#7ec8e3'],
+ ['💄','Помада «Соль» №12','Країна: демо-країна','Кремова, стійкість до 8 годин.','«Матово-кремова, не сушить губи, легко наноситься без дзеркала.»','Помада «Соль» №14, схожий відтінок',150,32,'#e86a8f'],
+ ['🧼','Крем-мило «Нім»','Країна: демо-країна','Рідке мило з дозатором, 500 мл.','«Мʼяко миє руки, має запас на місяць у сімʼї з двох людей.»','Мило «Нім» у запасному блоці',230,32,'#9ad77d'],
+ ['🧴','Кондиціонер «Лумі»','Країна: демо-країна','Пара до шампуню «Лумі».','«Робить волосся слухняним і полегшує розчісування.»','Бальзам «Лумі Сила»',70,100,'#f2b872'],
+ ['🪥','Зубна паста «Дент»','Країна: демо-країна','Захист емалі, 75 мл.','«Підходить для щоденного чищення, не містить абразивів.»','Паста «Дент Сенсі» для чутливих зубів',150,100,'#b9a4ee'],
+ ['🧽','Губки «Чисто» ×5','Країна: демо-країна','Набір із 5 губок.','«Міцні, не розпадаються, підходять для посуду та плити.»','Губки «Чисто Макс» ×10',230,100,'#f6dd6b']];
+function guide(){title('Довідник товару');
+ $('scr').innerHTML=`<div class="card"><h2>Полиця за планограмою</h2><div class="mut">Торкніться товару: опис, що сказати гостю, чим замінити, якщо немає в наявності.</div></div>
+ <div class="card" style="padding:10px"><svg viewBox="0 0 330 170" width="100%"><rect width="330" height="170" rx="12" fill="#e7ebf3"/><rect x="8" y="58" width="314" height="8" fill="#b9c0d1"/><rect x="8" y="126" width="314" height="8" fill="#b9c0d1"/>
+ ${PROD.map((p,i)=>{const x=[18,118,218][i%3],y=i<3?10:78;return`<g class="hs" onclick="prod(${i})" style="cursor:pointer"><rect x="${x}" y="${y}" width="90" height="46" rx="8" fill="${p[8]}"/><text x="${x+45}" y="${y+30}" font-size="26" text-anchor="middle">${p[0]}</text><circle cx="${x+80}" cy="${y+8}" r="8" fill="#fff" opacity=".9"/><text x="${x+80}" y="${y+12}" font-size="11" text-anchor="middle" font-weight="800">i</text></g>`}).join('')}</svg>
+ <div class="mut" style="margin-top:6px">Демо-товари вигадані. У продукті підтягується ваша товарна база: фото, склад, країна, сертифікати.</div></div>
+ <div class="card"><h3>Підказка гостю: товару немає</h3><div class="mut">Оберіть товар, якого немає на полиці, і застосунок покаже перевірену альтернативу з вашої бази, а не вигадану.</div></div>`}
+function prod(i){const p=PROD[i];const b=sh(`<div style="display:flex;gap:12px;align-items:center"><div style="font-size:48px">${p[0]}</div><div><h3>${p[1]}</h3><div class="mut">${p[2]} · ${p[3]}</div></div></div><div class="card" style="margin:14px 0 8px;background:var(--bl)"><div class="mut" style="color:var(--b2);font-weight:700">Що сказати гостю</div><div style="margin-top:4px">${p[4]}</div></div><div class="card" style="margin:0 0 10px;background:#fff7e6"><div class="mut" style="color:#9a6200;font-weight:700">Якщо немає в наявності</div><div style="margin-top:4px">${p[5]}</div></div><div class="mut">Демо-дані</div><button class="btn g">Закрити</button>`);b.querySelector('button').onclick=()=>b.cl()}
+
+// ---------------- CABINET ----------------
+function cabinet(){title('Кабінет заведувача');
+ const T=[['Марія К.',2,4],['Іван П.',2,9],['Анна С.',1,12],['Олег Д.',0,0]];
+ $('scr').innerHTML=`<div class="card"><h2>Команда відділу</h2><div class="mut">⚠️ Демо-дані для показу інтерфейсу, не реальна статистика.</div>
+ ${T.map(t=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><b>${t[0]}</b><span class="mut">${t[1]}/2 модулі · помилок: ${t[2]}</span></div><div class="bar" style="margin-top:4px"><i style="width:${t[1]/2*100}%"></i></div></div>`).join('')}</div>
+ <div class="card"><h3>Де найчастіше помиляються (демо)</h3>${[['Групи ризику',44],['Акт про розбіжність',26],['Порядок обслуговування',14]].map(r=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${r[0]}</span><b>${r[1]}%</b></div><div class="bar"><i style="width:${r[1]}%;background:var(--amb)"></i></div></div>`).join('')}</div>
+ <div class="card"><h2>Калькулятор вигоди</h2><div class="mut">Підставте цифри вашої мережі. Ми нічого не обіцяємо наперед: результат залежить від ваших даних і вимірюється в пілоті.</div>
+ <label>Річний оборот, грн (приклад)</label><input id="c1" type="number" value="500000000" oninput="roi()">
+ <label>Втрати від списань і псування, % обороту (орієнтир США ≈ 2,7%, діапазон 1,8–3,1%)</label><input id="c2" type="number" step="0.1" value="2.7" oninput="roi()">
+ <label>Частка втрат через помилки в процесах, % (орієнтир супермаркетів США ≈ 64%)</label><input id="c3" type="number" value="64" oninput="roi()">
+ <label>Очікуване зниження цих втрат після навчання, % (задаєте ви, це не гарантія)</label><input id="c4" type="number" value="10" oninput="roi()">
+ <label>Звільнень продавців на рік, осіб</label><input id="c5" type="number" value="2000" oninput="roi()">
+ <label>Вартість заміни одного працівника, грн</label><input id="c6" type="number" value="15000" oninput="roi()">
+ <label>Очікуване зниження плинності, %</label><input id="c7" type="number" value="10" oninput="roi()">
+ <label>Вартість рішення на рік, грн</label><input id="c8" type="number" value="1500000" oninput="roi()">
+ <div id="out" style="margin-top:14px"></div>
+ <div class="mut" style="margin-top:10px">Формула: оборот × % втрат × частка процесних помилок × зниження + звільнення × вартість заміни × зниження плинності. Орієнтири взято з відкритих оглядів (FMI, McKinsey, YOOBIC, Shopify): це американські, а не українські дані. Замініть їх своїми.</div></div>`;roi()}
+function roi(){const v=i=>+$('c'+i).value||0;const loss=v(1)*v(2)/100*v(3)/100*v(4)/100,churn=v(5)*v(6)*v(7)/100,tot=loss+churn,net=tot-v(8);const f=n=>Math.round(n).toLocaleString('uk-UA');
+ $('out').innerHTML=`<div class="row"><div class="card" style="margin:0;background:var(--bl)"><div class="mut">Менше втрат</div><div class="kpi" style="font-size:20px">${f(loss)} ₴</div></div><div class="card" style="margin:0;background:var(--bl)"><div class="mut">Менше плинності</div><div class="kpi" style="font-size:20px">${f(churn)} ₴</div></div></div><div class="card" style="margin:10px 0 0;background:${net>=0?'var(--bl)':'#fde8e8'}"><div class="mut">Підсумок за рік мінус вартість рішення</div><div class="kpi ${net>=0?'ok':'bad'}">${net>=0?'+':'−'}${f(Math.abs(net))} ₴</div></div>`}
+applyTheme();setTab(1);
+</script></body></html>
