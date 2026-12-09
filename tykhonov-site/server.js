@@ -33,5 +33,5 @@ http.createServer(async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
   let fp = path.normalize(path.join(ROOT, p)); if (!fp.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
   try { if (fs.statSync(fp).isDirectory()) { if (!p.endsWith('/')) { res.writeHead(301, { Location: p + '/' + u.search }); return res.end(); } fp = path.join(fp, 'index.html'); } } catch (e) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('404'); }
-  fs.readFile(fp, (e, d) => { if (e) { res.writeHead(404); return res.end('404'); } const ext = path.extname(fp); res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' }); res.end(d); });
+  fs.readFile(fp, (e, d) => { if (e) { res.writeHead(404); return res.end('404'); } const ext = path.extname(fp); res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': (ext === '.html' || ext === '.css' || ext === '.js') ? 'no-cache' : 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' }); res.end(d); });
 }).listen(PORT, () => console.log('site on', PORT));
