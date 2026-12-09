@@ -60,3 +60,22 @@ footer .flogo{display:block;width:150px;height:auto;margin:0 0 18px;opacity:.9}
 .trust .stats div{border-left:2px solid var(--ac);padding:4px 0 4px 16px}
 .trust .stats b{display:block;font-size:28px;line-height:1.15;color:var(--tx)}
 .trust .stats span{color:var(--mut);font-size:14px}
+
+/* v4: фото-тло, діагональні переходи, паралакс */
+.hero.ph{background:#0f1114;isolation:isolate}
+.hero.ph .bgp{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(15,17,20,.94) 0,rgba(15,17,20,.72) 45%,rgba(15,17,20,.35) 100%),var(--img) center/cover no-repeat;animation:kb 28s ease-in-out infinite alternate;transform-origin:70% 50%}
+.hero.ph:before{display:none}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.09)}}
+.band{position:relative;isolation:isolate;padding:104px 0;margin:-18px 0;border:0;clip-path:polygon(0 28px,100% 0,100% calc(100% - 28px),0 100%);background:#0f1114}
+.band:before{content:"";position:absolute;inset:0;width:auto;height:auto;left:0;top:0;z-index:-1;background:linear-gradient(180deg,rgba(15,17,20,.82),rgba(15,17,20,.7)),var(--img) center/cover fixed no-repeat}
+.band .stats div{background:rgba(15,17,20,.55);backdrop-filter:blur(3px)}
+.card.ph{padding:0;min-height:260px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}
+.card.ph:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(15,17,20,.15) 0,rgba(15,17,20,.92) 78%),var(--img) center/cover no-repeat;transition:transform .6s}
+a.card.ph:hover:before{transform:scale(1.06)}
+.card.ph>*{margin-left:24px;margin-right:24px}.card.ph>:last-child{margin-bottom:24px}
+.card.ph .ic{margin-top:0}
+.card.ph.road:before{background:linear-gradient(180deg,rgba(15,17,20,.2),rgba(15,17,20,.92) 78%),repeating-linear-gradient(90deg,#2b2e33 0 120px,#34383e 120px 240px)}
+.sec-alt{background:linear-gradient(180deg,#13161a,#0f1114)}
+.sec-n{position:absolute;right:max(24px,calc(50% - 600px));top:14px;font-size:clamp(64px,10vw,140px);font-weight:800;color:rgba(224,164,58,.07);line-height:1;pointer-events:none}
+@media(max-width:760px){.band:before{background-attachment:scroll}.band{padding:84px 0}}
+@media(prefers-reduced-motion:reduce){.hero.ph .bgp{animation:none}}
