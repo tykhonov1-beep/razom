@@ -53,3 +53,10 @@ a.card:hover:after{width:54px;height:54px}
 footer .flogo{display:block;width:150px;height:auto;margin:0 0 18px;opacity:.9}
 @media(max-width:760px){.hero{padding:64px 0 120px}.hero:before{background-size:92vw auto;background-position:right -30% bottom 6%;opacity:.1;-webkit-mask-image:none;mask-image:none}.hero:after{width:120px}body{background-size:40px 40px}}
 @media(prefers-reduced-motion:reduce){.card:after{transition:none}}
+
+/* v3: icons, trust, stats */
+.card .ic{display:block;width:64px;height:48px;color:var(--ac);margin:0 0 14px;opacity:.95}
+.trust .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.trust .stats div{border-left:2px solid var(--ac);padding:4px 0 4px 16px}
+.trust .stats b{display:block;font-size:28px;line-height:1.15;color:var(--tx)}
+.trust .stats span{color:var(--mut);font-size:14px}
