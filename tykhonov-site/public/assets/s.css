@@ -155,3 +155,19 @@ html,body{overflow-x:clip}
 .divider p{color:#e1e4e8;max-width:620px;margin:14px auto 0}
 .divider .btn{margin-top:20px}
 @media(max-width:760px){.divider:before{background-attachment:scroll}}
+
+/* v7 mobile */
+.swh{display:none}.card .go{display:none}
+@media(max-width:700px){
+body{padding-bottom:84px}
+.swh{display:block;color:var(--mut);font-size:.9rem;margin:-4px 0 12px}
+.grid.dir{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:4px 20px 18px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.grid.dir::-webkit-scrollbar{display:none}
+.grid.dir .card{flex:0 0 78%;scroll-snap-align:center;min-height:360px;display:flex;flex-direction:column;justify-content:flex-end}
+.grid.dir .card .go{display:inline-block;align-self:flex-start;margin-top:14px;background:var(--ac);color:#111;font-weight:700;padding:10px 18px;border-radius:999px;font-size:.95rem}
+.grid.dir .card p{font-size:.95rem}
+.pick{grid-template-columns:1fr 1fr;gap:10px}
+.pick button{padding:16px}.pick button b{font-size:1rem}.pick button span{font-size:.8rem}
+.hero .hs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.hs div b{font-size:1.25rem}.hs div span{font-size:.75rem}
+}
