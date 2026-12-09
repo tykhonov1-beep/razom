@@ -32,3 +32,6 @@ lb.addEventListener('click',function(e){if(e.target===lb)lb.classList.remove('on
 document.addEventListener('keydown',function(e){if(!lb.classList.contains('on'))return;if(e.key==='Escape')lb.classList.remove('on');if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)})}
 document.querySelectorAll('[data-count]').forEach(function(el){var to=+el.dataset.count,from=+el.dataset.from||0,done=false;var o=new IntersectionObserver(function(en){if(en[0].isIntersecting&&!done){done=true;var t0=performance.now();(function st(t){var p=Math.min((t-t0)/1400,1);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(st)})(t0)}},{threshold:.5});o.observe(el)});
 }catch(e){}})();
+
+/* карусель */
+(function(){try{document.querySelectorAll('.car').forEach(function(c){var t=c.querySelector('.ct');var step=function(){return Math.max(240,t.clientWidth*0.8)};c.querySelector('.p').onclick=function(){t.scrollBy({left:-step(),behavior:'smooth'})};c.querySelector('.n').onclick=function(){t.scrollBy({left:step(),behavior:'smooth'})}})}catch(e){}})();

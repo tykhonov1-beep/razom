@@ -89,12 +89,23 @@ summary { cursor: pointer; font-size: 14px; font-weight: 500; }
 pre { white-space: pre-wrap; background: var(--soft); border-radius: 10px; padding: 12px; font-family: var(--mono); font-size: 12.5px; margin: 10px 0; }
 .note { background: var(--note-bg); color: var(--note-ink); border-radius: 10px; padding: 8px 12px; font-size: 12.5px; }
 footer { margin-top: 24px; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
+.top { position: sticky; top: 0; z-index: 30; background: var(--bg, #f3f3ef); flex-wrap: wrap; }
+.top .back { font-weight: 700; background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.top .snav { display: flex; gap: 6px; margin: 0 auto 0 8px; overflow-x: auto; scrollbar-width: none; }
+.top .snav::-webkit-scrollbar { display: none; }
+.top .snav a { border-color: transparent; background: transparent; white-space: nowrap; }
+.top .snav a:hover { background: var(--panel); border-color: var(--line); }
+.top .snav a.on { background: var(--panel); border-color: var(--line); font-weight: 700; }
+@media (max-width: 760px) { .top .snav { order: 5; flex: 1 0 100%; margin: 0; } .top .logo { display: none; } .top { padding: 10px 0; } }
 </style>
 
 <div class="wrap">
   <div class="top">
+    <a class="back" href="/">← Tykhonov Group</a>
     <div class="logo">MIRA <span>MEBLI</span></div>
-    <a href="https://t.me/Tykhonov_Group" target="_blank" rel="noopener">Tykhonov Group в Telegram</a>
+    <nav class="snav"><a href="/budivnytstvo/">Будівництво</a><a href="/mebli/">Меблі</a><a href="/dorohy/">Дороги</a><a class="on" href="/konstruktor/">3D-конструктор</a><a href="/planuvalnyk/">Планувальник</a></nav>
+    <a href="https://t.me/Tykhonov_Group" target="_blank" rel="noopener">Telegram</a>
   </div>
 
   <section class="hero">

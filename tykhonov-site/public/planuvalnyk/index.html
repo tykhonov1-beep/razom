@@ -80,12 +80,23 @@ pre { white-space: pre-wrap; background: var(--soft); border-radius: 10px; paddi
 .roomrow .full { grid-column: 1 / -1; }
 .roomrow label { font-size: 12px; color: var(--muted); display: block; }
 footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
+
+.top { position: sticky; top: 0; z-index: 30; background: var(--bg, #f3f3ef); flex-wrap: wrap; }
+.top .back { font-weight: 700; background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.top .snav { display: flex; gap: 6px; margin: 0 auto 0 8px; overflow-x: auto; scrollbar-width: none; }
+.top .snav::-webkit-scrollbar { display: none; }
+.top .snav a { border-color: transparent; background: transparent; white-space: nowrap; }
+.top .snav a:hover { background: var(--panel); border-color: var(--line); }
+.top .snav a.on { background: var(--panel); border-color: var(--line); font-weight: 700; }
+@media (max-width: 760px) { .top .snav { order: 5; flex: 1 0 100%; margin: 0; } .top .logo { display: none; } .top { padding: 10px 0; } }
 </style>
 
 <div class="wrap">
   <div class="top">
+    <a class="back" href="/">← Tykhonov Group</a>
     <div class="logo">MIRA <span>MEBLI</span></div>
-    <a href="https://t.me/Tykhonov_Group" target="_blank" rel="noopener">Tykhonov Group в Telegram</a>
+    <nav class="snav"><a href="/budivnytstvo/">Будівництво</a><a href="/mebli/">Меблі</a><a href="/dorohy/">Дороги</a><a href="/konstruktor/">3D-конструктор</a><a class="on" href="/planuvalnyk/">Планувальник</a></nav>
+    <a href="https://t.me/Tykhonov_Group" target="_blank" rel="noopener">Telegram</a>
   </div>
   <h1>Розставте меблі у вашій квартирі</h1>
   <p class="lead">Намалюйте кімнати, додайте меблі, килими, світло, техніку й навіть людину для масштабу. Дивіться в плані, у 3D або від входу. Список меблів можна одразу надіслати нам.</p>
