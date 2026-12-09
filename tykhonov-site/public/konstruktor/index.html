@@ -64,9 +64,9 @@ button:focus-visible, .btn:focus-visible { outline: 2px solid var(--ink); outlin
 .seg label { border: 1px solid var(--line); background: var(--soft); border-radius: 10px; padding: 8px 12px; cursor: pointer; font-size: 14px; }
 .seg input:checked + label { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
 .seg input:focus-visible + label, .swatches input:focus-visible + label { outline: 2px solid var(--ink); outline-offset: 2px; }
-.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
-.swatches label { display: block; cursor: pointer; font-size: 12px; text-align: center; border: 2px solid transparent; border-radius: 12px; padding: 4px; }
-.swatches i { display: block; height: 42px; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 4px; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px; }
+.swatches label { display: block; cursor: pointer; font-size: 10.5px; line-height: 1.2; text-align: center; border: 2px solid transparent; border-radius: 10px; padding: 3px; }
+.swatches i { display: block; height: 26px; border-radius: 7px; border: 1px solid var(--line); margin-bottom: 3px; }
 .swatches input:checked + label { border-color: var(--brand); background: var(--soft); }
 .check { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 14px; }
 .check input { accent-color: var(--brand); width: 18px; height: 18px; }
@@ -197,11 +197,27 @@ footer { margin-top: 24px; color: var(--muted); font-size: 13px; display: flex; 
   var $ = function (id) { return document.getElementById(id); };
   var MATS = [
     { id: 'white', name: 'Білий', color: '#f2f1ec', rate: 520 },
-    { id: 'sonoma', name: 'Дуб сонома', color: '#c9a77c', rate: 620 },
-    { id: 'walnut', name: 'Горіх', color: '#6e4a32', rate: 680 },
+    { id: 'ivory', name: 'Слонова кістка', color: '#ebe2cd', rate: 640, extra: 1 },
+    { id: 'beige', name: 'Беж', color: '#d9ccb6', rate: 640, extra: 1 },
+    { id: 'cashmere', name: 'Кашемір', color: '#c3b4a2', rate: 640, extra: 1 },
+    { id: 'lgrey', name: 'Світло-сірий', color: '#a9aeb0', rate: 640, extra: 1 },
     { id: 'graphite', name: 'Графіт', color: '#3b4043', rate: 640 },
+    { id: 'black', name: 'Чорний', color: '#1c1e20', rate: 640, extra: 1 },
+    { id: 'sonoma', name: 'Дуб сонома', color: '#c9a77c', rate: 620 },
+    { id: 'oak', name: 'Дуб натуральний', color: '#a67c4e', rate: 640, extra: 1 },
+    { id: 'veneer', name: 'Шпон дуба', color: '#b88a54', rate: 1650 },
+    { id: 'walnut', name: 'Горіх', color: '#6e4a32', rate: 680 },
+    { id: 'wenge', name: 'Венге', color: '#3a2b25', rate: 640, extra: 1 },
     { id: 'sage', name: 'Шавлія', color: '#8fa593', rate: 640 },
-    { id: 'veneer', name: 'Шпон дуба', color: '#b88a54', rate: 1650 }
+    { id: 'olive', name: 'Оливковий', color: '#6f7a4f', rate: 640, extra: 1 },
+    { id: 'emerald', name: 'Смарагд', color: '#2f5d50', rate: 640, extra: 1 },
+    { id: 'navy', name: 'Синій', color: '#34495e', rate: 640, extra: 1 },
+    { id: 'blue', name: 'Небесний', color: '#7f9db8', rate: 640, extra: 1 },
+    { id: 'lavender', name: 'Лаванда', color: '#8d85a0', rate: 640, extra: 1 },
+    { id: 'pink', name: 'Пудровий', color: '#d9aea3', rate: 640, extra: 1 },
+    { id: 'terracotta', name: 'Теракота', color: '#b2644a', rate: 640, extra: 1 },
+    { id: 'burgundy', name: 'Бордо', color: '#6b2d3a', rate: 640, extra: 1 },
+    { id: 'mustard', name: 'Гірчичний', color: '#d1a43c', rate: 640, extra: 1 }
   ];
   var T = { slideDoor: 1900, hingePer: 120, handle: 350, mirrorM2: 1400, rod: 380, led: 2200, ledM: 450, soft: 900, work: 22, spread: 12, sHang: 380, sHang2: 760, sShelves: 0, sDrawers: 5200, sMixed: 3600, sIron: 3800, sShoes: 2200, sPants: 1900, shelf: 220, corniceM: 600, ledIn: 1800, ledTop: 1600, ledBase: 1500, handleLong: 650, glassM2: 2100 };
   var TL = { slideDoor: 'Механізм купе, за двері', hingePer: 'Петля, шт (4 на двері)', handle: 'Ручка, за двері', mirrorM2: 'Дзеркало, за м²', rod: 'Штанга', led: 'LED, комплект', ledM: 'LED, за пог. м', soft: 'Плавне закриття, за двері', work: 'Робота і монтаж, % від матеріалів', spread: 'Розкид діапазону, ±%', sHang: 'Секція: штанга', sHang2: 'Секція: дві штанги', sShelves: 'Секція: полиці (база)', sDrawers: 'Секція: шухляди', sMixed: 'Секція: штанга + шухляди', sIron: 'Секція: прасувальна дошка', sShoes: 'Секція: взуття', sPants: 'Секція: брючниця', shelf: 'Полиця, шт', corniceM: 'Карниз, за пог. м', ledIn: 'LED у секціях, комплект', ledTop: 'LED зверху, комплект', ledBase: 'LED знизу, комплект', handleLong: 'Довга ручка, за двері', glassM2: 'Скло лакобель, за м²' };
@@ -214,7 +230,7 @@ footer { margin-top: 24px; color: var(--muted); font-size: 13px; display: flex; 
   var KT = { kBase: 2100, kUp: 1500, kFront: 1.6, kSplash: 1200, kGola: 900, kBar: 300, kPush: 450, kHinge: 280, kSink: 1800, kHob: 900, kHood: 3500, kLed: 600, kDrawer: 1500, kOven: 1200, kMicro: 900, kFridgeB: 7500 };
   var KTL = { kBase: 'Нижній корпус, за пог. м', kUp: 'Верхній корпус, за пог. м', kFront: 'Фасад: множник до ціни плити', kSplash: 'Фартух, за пог. м', kGola: 'Профіль Gola, за пог. м', kBar: 'Скоба, шт', kPush: 'Push-open, шт', kHinge: 'Петлі й напрямні, за двері', kSink: 'Мийка, монтаж', kHob: 'Вирізка під плиту', kHood: 'Витяжка', kLed: 'LED, за пог. м', kDrawer: 'Шухляда (модуль), доплата', kOven: 'Ніша під духовку, монтаж', kMicro: 'Ніша під мікрохвильову', kFridgeB: 'Колона під вбудований холодильник' };
   var K = { layout: 'straight', a: 300, b: 220, hc: 90, bd: 60, upper: true, uh: 70, ud: 32, ug: 55, front: 'white', front2: 'same', top: 'stone', handle: 'gola', drw: true, fridge: 'free', sink: true, hob: true, oven: true, micro: true, led: false };
-  var KF = MATS.concat([{ id: 'navy', name: 'Синій', color: '#34495e', rate: 640 }, { id: 'beige', name: 'Беж', color: '#d9ccb6', rate: 600 }]);
+  var KF = MATS.slice();
   function kfm(id) { return KF.filter(function (m) { return m.id === id; })[0] || KF[0]; }
   var SEC_T = [['hang', 'Штанга для одягу'], ['hang2', 'Дві штанги'], ['shelves', 'Полиці'], ['drawers', 'Шухляди'], ['mixed', 'Штанга + шухляди'], ['iron', 'Прасувальна дошка'], ['shoes', 'Взуття, похилі полиці'], ['pants', 'Брючниця'], ['empty', 'Порожня ніша']];
   var DOOR_F = [['panel', 'Панель'], ['panel2', 'Панель, другий колір'], ['mirror', 'Дзеркало'], ['bronze', 'Дзеркало бронза'], ['graphite', 'Дзеркало графіт'], ['glass', 'Скло лакобель']];
@@ -247,7 +263,9 @@ footer { margin-top: 24px; color: var(--muted); font-size: 13px; display: flex; 
     tEl.insertAdjacentHTML('beforeend', '<label for="tr-' + m.id + '">Стільниця «' + m.name + '», за пог. м</label><input id="tr-' + m.id + '" type="number" min="0" value="' + m.rate + '">');
     $('tr-' + m.id).addEventListener('input', function (e) { m.rate = Math.max(0, Number(e.target.value) || 0); update(false); });
   });
-  MATS.forEach(function (m) {
+  tEl.insertAdjacentHTML('beforeend', '<label for="mr-extra">Плита, інші кольори, за м²</label><input id="mr-extra" type="number" min="0" value="640">');
+  $('mr-extra').addEventListener('input', function (e) { var v = Math.max(0, Number(e.target.value) || 0); MATS.forEach(function (m) { if (m.extra) m.rate = v; }); update(false); });
+  MATS.filter(function (m) { return !m.extra; }).forEach(function (m) {
     tEl.insertAdjacentHTML('beforeend', '<label for="mr-' + m.id + '">Плита «' + m.name + '», за м²</label><input id="mr-' + m.id + '" type="number" min="0" value="' + m.rate + '">');
     $('mr-' + m.id).addEventListener('input', function (e) { m.rate = Math.max(0, Number(e.target.value) || 0); update(false); });
   });
@@ -294,7 +312,7 @@ footer { margin-top: 24px; color: var(--muted); font-size: 13px; display: flex; 
   ['soft', 'cornice', 'ledIn', 'ledTop', 'ledBase'].forEach(function (k) { $(k).addEventListener('change', function (e) { S[k] = e.target.checked; update(true); }); });
   presets(); doorList(); secList();
   function setKind(k) {
-    S.kind = k; $('wSteps').hidden = k !== 'wardrobe'; $('kSteps').hidden = k !== 'kitchen'; $('open').textContent = k === 'kitchen' ? 'Відчинити все' : 'Відчинити двері'; $('open').setAttribute('aria-pressed', 'false'); openGoal = 0; kdGoal = 0; $('hint').textContent = k === 'kitchen' ? 'Клікніть на дверцята чи шухляду, щоб відкрити. Тягніть, щоб повернути' : 'Потягніть, щоб повернути. Колесо миші: наближення';
+    cam.zk = 1; S.kind = k; $('wSteps').hidden = k !== 'wardrobe'; $('kSteps').hidden = k !== 'kitchen'; $('open').textContent = k === 'kitchen' ? 'Відчинити все' : 'Відчинити двері'; $('open').setAttribute('aria-pressed', 'false'); openGoal = 0; kdGoal = 0; $('hint').textContent = k === 'kitchen' ? 'Клікніть на дверцята чи шухляду, щоб відкрити. Тягніть, щоб повернути' : 'Потягніть, щоб повернути. Колесо миші: наближення';
     cam.az = k === 'kitchen' ? (K.layout === 'L' ? 0.42 : 0.3) : 0.68; $('hint').textContent = k === 'kitchen' ? 'Клікніть на дверцята чи шухляду, щоб відкрити. Тягніть, щоб повернути' : 'Клікніть двері, щоб відкрити. Тягніть, щоб повернути';
     update(true);
   }
@@ -305,7 +323,7 @@ footer { margin-top: 24px; color: var(--muted); font-size: 13px; display: flex; 
   });
   [['klayout', 'layout'], ['kfront', 'front'], ['kfront2', 'front2'], ['ktop', 'top'], ['khandle', 'handle'], ['kfridge', 'fridge']].forEach(function (r) {
     document.querySelectorAll('input[name=' + r[0] + ']').forEach(function (el) { el.addEventListener('change', function () {
-      K[r[1]] = el.value; if (r[0] === 'klayout') { $('kbRow').hidden = el.value !== 'L'; cam.az = el.value === 'L' ? 0.42 : 0.3; } update(true); }); });
+      K[r[1]] = el.value; if (r[0] === 'klayout') { cam.zk = 1; $('kbRow').hidden = el.value !== 'L'; cam.az = el.value === 'L' ? 0.42 : 0.3; } update(true); }); });
   });
   [['kupper', 'upper'], ['kdrw', 'drw'], ['ksink', 'sink'], ['khob', 'hob'], ['koven', 'oven'], ['kmicro', 'micro'], ['kled', 'led']].forEach(function (r) {
     $(r[0]).addEventListener('change', function (e) { K[r[1]] = e.target.checked; update(true); });
@@ -471,7 +489,7 @@ footer { margin-top: 24px; color: var(--muted); font-size: 13px; display: flex; 
     return new THREE.MeshStandardMaterial(o);
   }
   var model = new THREE.Group(); scene.add(model);
-  var cam = { az: 0.68, el: 0.2, dist: 6.2, ty: 1.15 };
+  var cam = { az: 0.68, el: 0.2, dist: 6.2, ty: 1.15, zk: 1, la: 6.2, cx: 0, cz: 0 };
   var roomMode = false, roomScale = 1, roomX = 0, roomY = 0, openT = 0, openGoal = 0, doorsFn = [], kd = [], kHit = [], kdGoal = 0;
 
   function edges(mesh) { mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.16 }))); }
@@ -658,7 +676,7 @@ footer { margin-top: 24px; color: var(--muted); font-size: 13px; display: flex; 
       box(iw, 0.016, D - 0.05, inner, 0, yTop + mz / 2, D / 2 - 0.02);
     }
     var Htot = H + (S.cornice ? 0.05 : 0);
-    cam.dist = roomMode ? 6.2 : Math.max(4.2, Math.max(W * 0.9 + D, Htot * 1.25) * 2.0);
+    cam.la = roomMode ? 6.2 : Math.max(4.2, Math.max(W * 0.9 + D, Htot * 1.25) * 2.0); cam.dist = cam.la * cam.zk;
     cam.ty = Htot * 0.46;
     model.position.z = roomMode ? -D / 2 : 0;
     applyOpen(); layoutRoom();
@@ -833,12 +851,13 @@ footer { margin-top: 24px; color: var(--muted); font-size: 13px; display: flex; 
       wall2.position.x = -A / 2 - 0.01;
     }
     var wide = Math.max(A, B + 0.6);
-    cam.dist = roomMode ? 6.2 : Math.max(5.2, wide * 2.1);
+    cam.la = roomMode ? 6.2 : Math.max(5.2, wide * 2.1); cam.dist = cam.la * cam.zk;
     cam.ty = 1.05;
     model.position.z = 0;
     applyOpen(); layoutRoom();
   }
-  function build() { if (S.kind === 'kitchen') buildKitchen(); else buildWardrobe(); }
+  function build() { if (S.kind === 'kitchen') buildKitchen(); else buildWardrobe(); centerCam(); }
+  function centerCam() { try { if (roomMode) { cam.cx = 0; cam.cz = 0; return; } model.updateMatrixWorld(true); var bx = new THREE.Box3().setFromObject(model); if (bx.isEmpty()) return; var c = bx.getCenter(new THREE.Vector3()); cam.cx = c.x; cam.cz = c.z; } catch (e) { cam.cx = 0; cam.cz = 0; } }
 
   // ---------- запасний 2D-рендер, коли WebGL недоступний ----------
   var mode2D = false, c2 = null, ctx2 = null;
@@ -913,8 +932,8 @@ footer { margin-top: 24px; color: var(--muted); font-size: 13px; display: flex; 
   }
   function placeCamera() {
     if (roomMode) { camera.position.set(0, 1.2, cam.dist); camera.lookAt(0, 1.2, 0); return; }
-    camera.position.set(cam.dist * Math.sin(cam.az) * Math.cos(cam.el), cam.ty + cam.dist * Math.sin(cam.el), cam.dist * Math.cos(cam.az) * Math.cos(cam.el));
-    camera.lookAt(0, cam.ty, 0);
+    camera.position.set(cam.cx + cam.dist * Math.sin(cam.az) * Math.cos(cam.el), cam.ty + cam.dist * Math.sin(cam.el), cam.cz + cam.dist * Math.cos(cam.az) * Math.cos(cam.el));
+    camera.lookAt(cam.cx, cam.ty, cam.cz);
   }
   function resize() { var w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; if (renderer && !mode2D) renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   new ResizeObserver(resize).observe(stage);
@@ -937,12 +956,12 @@ footer { margin-top: 24px; color: var(--muted); font-size: 13px; display: flex; 
     var hit = ray.intersectObjects(kHit, false)[0];
     if (hit && hit.object.userData.kd) { var q = hit.object.userData.kd; q.goal = q.goal ? 0 : 1; }
   });
-  stage.addEventListener('wheel', function (e) { e.preventDefault(); cam.dist = Math.max(2.4, Math.min(24, cam.dist * (1 + e.deltaY * 0.001))); }, { passive: false });
+  stage.addEventListener('wheel', function (e) { e.preventDefault(); cam.dist = Math.max(2.4, Math.min(24, cam.dist * (1 + e.deltaY * 0.001))); cam.zk = cam.dist / cam.la; }, { passive: false });
   stage.style.touchAction = 'none';
   var ptrs = {}, pinch0 = null;
   function pd() { var p = Object.keys(ptrs).map(function (k) { return ptrs[k]; }); return Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); }
   stage.addEventListener('pointerdown', function (e) { ptrs[e.pointerId] = { x: e.clientX, y: e.clientY }; if (Object.keys(ptrs).length === 2) { pinch0 = { d: pd(), dist: cam.dist }; drag = null; downAt = null; } }, true);
-  stage.addEventListener('pointermove', function (e) { if (!ptrs[e.pointerId]) return; ptrs[e.pointerId] = { x: e.clientX, y: e.clientY }; if (pinch0 && Object.keys(ptrs).length === 2) { cam.dist = Math.max(2.4, Math.min(24, pinch0.dist * pinch0.d / pd())); e.stopImmediatePropagation(); } }, true);
+  stage.addEventListener('pointermove', function (e) { if (!ptrs[e.pointerId]) return; ptrs[e.pointerId] = { x: e.clientX, y: e.clientY }; if (pinch0 && Object.keys(ptrs).length === 2) { cam.dist = Math.max(2.4, Math.min(24, pinch0.dist * pinch0.d / pd())); cam.zk = cam.dist / cam.la; e.stopImmediatePropagation(); } }, true);
   function pu(e) { delete ptrs[e.pointerId]; if (Object.keys(ptrs).length < 2) pinch0 = null; }
   stage.addEventListener('pointerup', pu, true); stage.addEventListener('pointercancel', pu, true);
 
