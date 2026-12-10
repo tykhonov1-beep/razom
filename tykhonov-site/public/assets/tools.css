@@ -24,3 +24,8 @@ button.primary{background:var(--ink);color:var(--ivory,#f6f3ed);border-color:var
 .sh nav a:hover,.sh nav a.on{color:#1d1b18}
 .sh nav a.btn{border:1px solid #b9b09d;padding:11px 18px;border-radius:2px;color:#1d1b18;font-weight:600}.sh nav a.btn:hover{background:#1d1b18;color:#f6f3ed}
 @media(max-width:760px){.sh .logo span{display:none}.shw{gap:12px;height:60px}.sh nav{gap:14px}}
+.sh{background:rgba(28,27,25,.96)!important;border-bottom:1px solid rgba(201,169,114,.25)!important}
+.sh .logo{color:#f6f3ed!important}.sh .logo b{color:#c9a972!important}
+.sh nav a{color:#b9b2a2!important}.sh nav a:hover,.sh nav a.on{color:#f6f3ed!important}
+.sh nav a.btn{color:#f6f3ed!important;border-color:rgba(201,169,114,.55)!important}
+.sh nav a.btn:hover{background:#c9a972!important;color:#1d1b18!important}

@@ -175,3 +175,9 @@ nav a:not(.btn){display:none}.bar{display:flex}header .w{height:60px}
 }
 @media(max-width:370px){.logo span{display:none}}@media(max-width:420px){.logo{letter-spacing:.14em;font-size:.76rem;gap:8px}header nav a.btn{padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){.hero .bgp,.marq div{animation:none}.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+/* dark header so the TG mark reads */
+header{background:rgba(28,27,25,.96);border-bottom:1px solid rgba(201,169,114,.25)}
+header .logo{color:#f6f3ed}header .logo b{color:var(--brass-l)}
+header nav a{color:#b9b2a2}header nav a:hover,header nav a.on{color:#f6f3ed}
+header .btn,header nav a.btn{color:#f6f3ed;border-color:rgba(201,169,114,.55);background:transparent}
+header .btn:hover,header nav a.btn:hover{background:var(--brass-l);border-color:var(--brass-l);color:#1d1b18}
