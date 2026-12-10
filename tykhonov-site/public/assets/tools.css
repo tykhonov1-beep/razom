@@ -1,0 +1,25 @@
+/* Shared look for 3D-constructor and planner: same palette and header as the main site */
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{
+  --bg:#e8dfcc;--panel:#f4eee1;--ink:#1b1d21;--muted:#5c6360;--line:#cdbfa4;--soft:#ebe3d1;
+  --brand:#e0a43a;--brand-ink:#15120a;--brass:#8a5a12;--note-bg:#efe3c4;--note-ink:#5a430f;
+  --stage-a:#ece4d3;--stage-b:#d6cab2;--plan-bg:#ece4d3;--plan-grid:rgba(60,45,10,.09);--plan-wall:#2c2a26;--plan-label:#5c6360;
+  --shadow:0 1px 2px rgba(60,42,8,.08),0 10px 28px -12px rgba(60,42,8,.35);
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light}
+body{background:linear-gradient(180deg,#e8dfcc,#ddd2ba) fixed!important;padding-left:0!important;padding-right:0!important}
+.wrap{padding:0 max(16px,env(safe-area-inset-left,0px))}
+.hero h1{font-weight:800}
+.sh{position:sticky;top:0;z-index:40;background:rgba(15,17,20,.92);backdrop-filter:blur(10px);border-bottom:1px solid #262b32}
+.shw{max-width:1280px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:20px;height:60px}
+.sh .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em;text-decoration:none;color:#eceae4;font-family:var(--font);font-size:15px}
+.sh .logo b{color:#e0a43a}.sh .logo img{height:36px;width:auto}
+.sh nav{display:flex;gap:18px;margin-left:auto;font-size:14.5px;align-items:center;overflow-x:auto;scrollbar-width:none}
+.sh nav::-webkit-scrollbar{display:none}
+.sh nav a{text-decoration:none;color:#9aa0a8;white-space:nowrap;border:0;background:none;padding:0;border-radius:0;font-size:inherit}
+.sh nav a:hover,.sh nav a.on{color:#eceae4}
+.sh nav a.btn{background:#e0a43a;color:#15120a;font-weight:700;padding:8px 16px;border-radius:999px}
+@media(max-width:760px){.sh .logo span{display:none}.shw{gap:12px}.sh nav{gap:14px}}
+button.primary{color:#15120a}
+.chip,.row output{color:var(--ink)}
+body{margin:0!important}
+.sh .logo span{color:#eceae4!important;font-weight:800!important}
+.sh .logo b{color:#e0a43a!important}
