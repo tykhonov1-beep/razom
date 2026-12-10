@@ -228,3 +228,13 @@ body{padding-bottom:84px}
 @media(prefers-reduced-motion:reduce){.tgm-h.tgm-out .tgm{opacity:1}}
 .tgm-l path{stroke-width:1.7;stroke:#efe3c8}.tgm-o path{stroke-width:3.4;stroke:#d9a845}.tgm-t{fill:#d9a845!important}
 .tgm-h .tgm-l path{stroke-width:7}.tgm-h .tgm-o path{stroke-width:13}.tgm-w{opacity:.85}
+
+/* v12 clean premium: no patterns, no glows, cool graphite, hairlines */
+.dk,.lt{background:#0f1114!important;color:var(--tx)}
+.lt{background:#14171b!important}
+.dk:after,.lt:after,.tgm-w{display:none!important}
+.dk>*,.lt>*{background-attachment:scroll}
+.lt .card:not(.ph),.dk .card:not(.ph){background:#171a1f;border:1px solid #262b32;box-shadow:none}
+section:before,section.lt:before{width:44px;height:2px;background:var(--ac);opacity:.9}
+.lt .chips button{background:transparent;border-color:#33373e}
+.hero:after{width:min(14vw,120px);opacity:.85}
