@@ -238,3 +238,15 @@ body{padding-bottom:84px}
 section:before,section.lt:before{width:44px;height:2px;background:var(--ac);opacity:.9}
 .lt .chips button{background:transparent;border-color:#33373e}
 .hero:after{width:min(14vw,120px);opacity:.85}
+
+/* v13 calm palette, soft seams, faint plan background, small static TG */
+:root{--bg:#16191e}
+.dk{background:linear-gradient(180deg,#171a20,#191d23)!important}
+.lt{background:linear-gradient(180deg,#191d23,#1a1e25) !important;background:url(/assets/plan-bg.svg?v=13) center/cover no-repeat,linear-gradient(180deg,#191d23,#1b1f26)!important}
+.dk,.lt{border-top:0}
+section.dk:after{display:none!important}
+.tgm-s{position:absolute;left:max(20px,calc(50% - 560px));bottom:22px;width:84px;opacity:.55;pointer-events:none;z-index:0}
+.tgm-s .tgm-l path{stroke-dashoffset:0!important;animation:none!important;stroke-width:3;stroke:#cfc6b0}
+.tgm-s .tgm-o path{stroke-dashoffset:0!important;animation:none!important;stroke-width:6;stroke:#d9a845}
+.tgm-s .tgm-fill path{opacity:.08!important}.tgm-s .tgm-t{opacity:1!important}
+@media(max-width:700px){.tgm-s{width:64px}}

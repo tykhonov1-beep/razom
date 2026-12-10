@@ -18,7 +18,9 @@ function hdr(){
   function cyc(){sp.classList.remove('tgm-go','tgm-out');void sp.offsetWidth;sp.classList.add('tgm-go');setTimeout(function(){sp.classList.add('tgm-out');},6800);}
   cyc();setInterval(cyc,9000);
 }
-function init(){hdr();return;
+function init(){hdr();
+  document.querySelectorAll('section.lt').forEach(function(sec){var w=document.createElement('div');w.className='tgm-s';w.innerHTML=svg();sec.insertBefore(w,sec.firstChild);});
+  return;
   var secs=document.querySelectorAll('section.lt,.lt.band');if(!secs.length)return;
   var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('tgm-go');io.unobserve(e.target);}});},{threshold:.25}):null;
   secs.forEach(function(s){
