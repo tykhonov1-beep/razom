@@ -36,7 +36,9 @@ async function chanPost(req, res) {
     const f = JSON.parse((await readBody(req, 20000)).toString() || '{}');
     const chat_id = process.env.CHANNEL || '@TykhonovGroup_Build';
     let r;
-    if (f.poll && f.poll.q && Array.isArray(f.poll.o)) {
+    if (f.photo) {
+      r = await fetch(API + '/bot' + TOKEN + '/sendPhoto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id, photo: String(f.photo), caption: String(f.text || '').slice(0, 1000) }) });
+    } else if (f.poll && f.poll.q && Array.isArray(f.poll.o)) {
       r = await fetch(API + '/bot' + TOKEN + '/sendPoll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id, question: String(f.poll.q).slice(0, 300), options: f.poll.o.slice(0, 10).map(x => ({ text: String(x).slice(0, 100) })), is_anonymous: true }) });
     } else {
       const text = String(f.text || '').slice(0, 4000); if (!text) { res.writeHead(400); return res.end('text'); }
