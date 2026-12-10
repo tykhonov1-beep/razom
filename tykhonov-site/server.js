@@ -34,8 +34,14 @@ async function chanPost(req, res) {
     const KEY = process.env.POST_KEY || '';
     if (!KEY || !TOKEN || req.headers['x-post-key'] !== KEY) { res.writeHead(403); return res.end('no'); }
     const f = JSON.parse((await readBody(req, 20000)).toString() || '{}');
-    const text = String(f.text || '').slice(0, 4000); if (!text) { res.writeHead(400); return res.end('text'); }
-    const r = await fetch(API + '/bot' + TOKEN + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: process.env.CHANNEL || '@TykhonovGroup_Build', text }) });
+    const chat_id = process.env.CHANNEL || '@TykhonovGroup_Build';
+    let r;
+    if (f.poll && f.poll.q && Array.isArray(f.poll.o)) {
+      r = await fetch(API + '/bot' + TOKEN + '/sendPoll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id, question: String(f.poll.q).slice(0, 300), options: f.poll.o.slice(0, 10).map(x => ({ text: String(x).slice(0, 100) })), is_anonymous: true }) });
+    } else {
+      const text = String(f.text || '').slice(0, 4000); if (!text) { res.writeHead(400); return res.end('text'); }
+      r = await fetch(API + '/bot' + TOKEN + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id, text }) });
+    }
     const j = await r.json().catch(() => ({}));
     res.writeHead(r.ok ? 200 : 502, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: r.ok, d: j.description || '' }));
   } catch (e) { res.writeHead(400); res.end('bad'); }
