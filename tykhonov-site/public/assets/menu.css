@@ -1,0 +1,22 @@
+/* burger + mobile menu, shared by main pages and tools pages */
+.burger{display:none;width:44px;height:44px;margin-left:6px;border:1px solid rgba(201,169,114,.55);border-radius:2px;background:transparent;cursor:pointer;padding:0;position:relative;flex:0 0 auto}
+.burger i{position:absolute;left:12px;right:12px;height:1.5px;background:#f6f3ed;transition:transform .25s,opacity .2s,top .25s}
+.burger i:nth-child(1){top:15px}.burger i:nth-child(2){top:21px}.burger i:nth-child(3){top:27px}
+.burger[aria-expanded=true] i:nth-child(1){top:21px;transform:rotate(45deg)}.burger[aria-expanded=true] i:nth-child(2){opacity:0}.burger[aria-expanded=true] i:nth-child(3){top:21px;transform:rotate(-45deg)}
+.mnav{position:absolute;left:0;right:0;top:100%;background:#1c1b19;border-bottom:1px solid rgba(201,169,114,.3);max-height:calc(100vh - 62px);max-height:calc(100dvh - 62px);overflow:auto;box-shadow:0 24px 40px -20px rgba(0,0,0,.6)}
+.mnav[hidden]{display:none}
+.mw{padding:8px 20px 26px;max-width:560px;margin:0 auto}
+.ml{font:600 .66rem/1 Manrope,system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#c9a972;margin:22px 0 4px}
+.mnav a{display:block;padding:15px 0;color:#f6f3ed;text-decoration:none;font:500 1.08rem/1.25 "Cormorant Garamond",Georgia,serif;font-size:1.35rem;border-bottom:1px solid rgba(255,255,255,.09)}
+.mnav a small{display:block;margin-top:5px;font:400 .8rem/1.35 Manrope,system-ui,sans-serif;color:#9a9486}
+.mnav a.on{color:#c9a972}
+.mnav a.tool{padding-left:14px;border-left:2px solid #c9a972;border-bottom:0;margin-top:10px;background:rgba(201,169,114,.08)}
+.mnav a.mcta{margin-top:24px;text-align:center;background:#c9a972;color:#1d1b18;font:700 .78rem/1 Manrope,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;padding:18px;border-bottom:0;border-radius:2px}
+.mcon{display:flex;gap:10px;margin-top:12px}.mcon a{flex:1;text-align:center;border:1px solid rgba(201,169,114,.4);border-radius:2px;font:600 .78rem/1 Manrope,system-ui,sans-serif;letter-spacing:.06em;padding:15px 8px;color:#f6f3ed}
+html.mopen{overflow:hidden}
+@media(max-width:900px){
+ header nav a:not(.btn),.sh nav a:not(.btn){display:none!important}
+ .burger{display:block}
+ header,.sh{position:sticky}
+}
+@media(max-width:480px){.logo span{display:none}header nav a.btn,.sh nav a.btn{padding:11px 14px}}
