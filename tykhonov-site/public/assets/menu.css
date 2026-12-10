@@ -15,8 +15,22 @@
 .mcon{display:flex;gap:10px;margin-top:12px}.mcon a{flex:1;text-align:center;border:1px solid rgba(201,169,114,.4);border-radius:2px;font:600 .78rem/1 Manrope,system-ui,sans-serif;letter-spacing:.06em;padding:15px 8px;color:#f6f3ed}
 html.mopen{overflow:hidden}
 @media(max-width:900px){
- header nav a:not(.btn),.sh nav a:not(.btn){display:none!important}
+ header nav:not(.qn) a:not(.btn),.sh nav:not(.qn) a:not(.btn){display:none!important}
  .burger{display:block}
  header,.sh{position:sticky}
 }
-@media(max-width:480px){.logo span{display:none}header nav a.btn,.sh nav a.btn{padding:11px 14px}}
+@media(max-width:480px){.logo span:not(.mono){display:none}header nav a.btn,.sh nav a.btn{padding:11px 14px}}
+/* quick section strip (mobile) */
+.qn{display:none}
+@media(max-width:900px){
+ .qn{display:flex;gap:8px;overflow-x:auto;padding:9px 16px 11px;background:#211d18;border-top:1px solid rgba(201,169,114,.18);scrollbar-width:none}
+ .qn::-webkit-scrollbar{display:none}
+ header .qn a,.sh .qn a{display:block!important;flex:0 0 auto;padding:9px 14px;border:1px solid rgba(201,169,114,.4);border-radius:999px;color:#e9e3d6;text-decoration:none;font:600 .72rem/1 Manrope,system-ui,sans-serif;letter-spacing:.08em;white-space:nowrap;text-transform:none}
+ .qn a.on{background:#c9a972;color:#1d1b18;border-color:#c9a972}
+ .qn a:nth-child(n+4){border-color:rgba(201,169,114,.8);color:#f3deb3}
+ .qn a.on:nth-child(n+4){color:#1d1b18}
+ .mnav{max-height:calc(100vh - 106px);max-height:calc(100dvh - 106px)}
+}
+/* typographic monogram instead of the line-art mark */
+.mono{display:inline-grid;place-items:center;width:42px;height:42px;border:1px solid #c9a972;color:#c9a972;font:600 1.18rem/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.04em;border-radius:1px;flex:0 0 auto}
+.flogo.mono{width:64px;height:64px;font-size:1.8rem;margin-bottom:18px;height:64px;display:grid}

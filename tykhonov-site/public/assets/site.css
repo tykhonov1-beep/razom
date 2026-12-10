@@ -164,7 +164,7 @@ a.ph:not(.card) span{position:absolute;left:0;right:0;bottom:0;padding:40px 16px
 
 @media(max-width:900px){section{padding:60px 0}.about{grid-template-columns:1fr;gap:30px}#gal a{width:76vw;height:380px}.hero.ph{min-height:max(520px,calc(100svh - 104px))}}
 @media(max-width:760px){
-nav a:not(.btn){display:none}.bar{display:flex}header .w{height:60px}
+nav:not(.qn) a:not(.btn){display:none}.bar{display:flex}header .w{height:60px}
 .hs{gap:26px;margin-top:38px}.hs b{font-size:1.5rem}
 .grid.dir{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:30px -24px 0;padding:4px 24px 18px;scrollbar-width:none}
 .grid.dir::-webkit-scrollbar{display:none}.grid.dir .card{flex:0 0 80%;scroll-snap-align:center;min-height:420px}
@@ -173,7 +173,7 @@ nav a:not(.btn){display:none}.bar{display:flex}header .w{height:60px}
 .gb,.cb{display:none}.btn{padding:16px 22px}.marq{font-size:.62rem}.marq span{margin:0 16px}
 .tl{grid-template-columns:1fr 1fr}
 }
-@media(max-width:370px){.logo span{display:none}}@media(max-width:420px){.logo{letter-spacing:.14em;font-size:.76rem;gap:8px}header nav a.btn{padding:10px 12px}}
+@media(max-width:370px){.logo span:not(.mono){display:none}}@media(max-width:420px){.logo{letter-spacing:.14em;font-size:.76rem;gap:8px}header nav a.btn{padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){.hero .bgp,.marq div{animation:none}.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 /* dark header so the TG mark reads */
 header{background:rgba(28,27,25,.96);border-bottom:1px solid rgba(201,169,114,.25)}
@@ -206,3 +206,16 @@ header .btn:hover,header nav a.btn:hover{background:var(--brass-l);border-color:
 @media(max-width:900px){.zy{grid-template-columns:1fr;gap:30px}.dk{background-size:900px auto}}
 @media(max-width:760px){.ts .w{grid-template-columns:1fr}.ts a{padding:24px 20px}.ts a+a{border-left:0;border-top:1px solid rgba(201,169,114,.28)}.ts b{font-size:1.6rem}.steps{margin-top:24px}}
 .ts a:first-child{padding-left:0}@media(max-width:760px){.ts a:first-child{padding-left:20px}}
+
+/* v25: turnkey promise, calmer sand sections (plan lines removed) */
+.dk{background-image:none}
+.key .lead{margin-bottom:34px}
+.kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.kc{background:var(--paper);border:1px solid var(--ln);border-top:2px solid var(--brass-l);padding:30px 28px 32px;border-radius:2px}
+.kc b{display:block;font:500 1.6rem/1 var(--serif);color:var(--brass);margin-bottom:16px}
+.kc h3{font-size:1.45rem;margin:0 0 10px}
+.kc p{margin:0;color:var(--mut);font-size:.96rem;line-height:1.6}
+.kc.hl{background:var(--deep);border-color:var(--deep);border-top-color:var(--brass-l)}
+.kc.hl b{font-size:2.6rem;color:var(--brass-l)}.kc.hl h3{color:#fff}.kc.hl p{color:#cfc8b8}
+@media(max-width:900px){.kgrid{grid-template-columns:1fr 1fr}.hero.ph{min-height:max(520px,calc(100svh - 150px))}}
+@media(max-width:600px){.kgrid{grid-template-columns:1fr;gap:12px}.kc{padding:24px 22px}}
