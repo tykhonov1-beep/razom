@@ -17,5 +17,5 @@ function answerChatQuestion(question) {
   for (const entry of chatKnowledge) {
     if (entry.k.some(keyword => text.includes(keyword))) return entry.a;
   }
-  return 'Дякую за питання! Я вже передав його менеджеру. Залиште, будь ласка, телефон або Telegram (@нік), і він відповість вам особисто.';
+  return 'Передав ваше питання менеджеру, він відповість прямо тут, у чаті. Якщо зручніше, залиште телефон або Telegram (@нік).';
 }

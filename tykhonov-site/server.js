@@ -3,6 +3,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const PORT = process.env.PORT || 3000, ROOT = path.join(__dirname, 'public');
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN || '', CHAT = process.env.TELEGRAM_CHAT_ID || '';
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml' };
+const API = process.env.TG_API || 'https://api.telegram.org';
 const hits = new Map();
 function limited(ip) { const now = Date.now(), a = (hits.get(ip) || []).filter(t => now - t < 600000); a.push(now); hits.set(ip, a); return a.length > 8; }
 function readBody(req, max = 20000) { return new Promise((res, rej) => { let n = 0; const c = []; req.on('data', d => { n += d.length; if (n > max) { rej(new Error('big')); req.destroy(); } else c.push(d); }); req.on('end', () => res(Buffer.concat(c))); req.on('error', rej); }); }
@@ -21,12 +22,36 @@ async function lead(req, res) {
     const contact = clean(f.contact, 120); if (!contact) { res.writeHead(400); return res.end('contact'); }
     const text = (f.test ? 'TEST ' : '') + 'Нова заявка з сайту\n' + 'Послуга: ' + clean(f.service, 60) + '\nІм’я: ' + clean(f.name, 80) + '\nКонтакт: ' + contact + '\nМісто: ' + clean(f.city, 80) + '\nЗадача: ' + clean(f.msg, 900);
     if (!TOKEN || !CHAT) { console.error('LEAD (no telegram configured):', text.replace(/\n/g, ' | ')); res.writeHead(503); return res.end('not configured'); }
-    const r = await fetch('https://api.telegram.org/bot' + TOKEN + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: CHAT, text }) });
+    const r = await fetch('' + API + '/bot' + TOKEN + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: CHAT, text }) });
     if (!r.ok) { console.error('telegram', r.status, await r.text()); res.writeHead(502); return res.end('telegram'); }
     res.writeHead(200); res.end('ok');
   } catch (e) { console.error('lead error', e.message); res.writeHead(400); res.end('bad'); }
 }
-const chits = new Map();
+const chits = new Map(), sess = new Map(); let lastSid = '', seq = 0;
+function sessOf(id) { let x = sess.get(id); if (!x) { x = { out: [], t: Date.now() }; sess.set(id, x); if (sess.size > 500) { const k = sess.keys().next().value; sess.delete(k); } } return x; }
+function pushReply(sid, text) { const x = sessOf(sid); x.out.push({ id: ++seq, t: text.slice(0, 1500) }); if (x.out.length > 50) x.out.shift(); }
+async function tg(method, body) { const r = await fetch(API + '/bot' + TOKEN + '/' + method, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return r.json().catch(() => ({})); }
+async function pollTelegram() {
+  if (!TOKEN || !CHAT) return;
+  let offset = 0; try { await tg('deleteWebhook', {}); } catch (e) {}
+  for (;;) {
+    try {
+      const j = await tg('getUpdates', { offset, timeout: 25, allowed_updates: ['message'] });
+      if (!j.ok) { if (j.error_code === 409) console.error('getUpdates conflict (another consumer of this bot token?)'); await new Promise(r => setTimeout(r, 5000)); continue; }
+      for (const u of j.result || []) {
+        offset = u.update_id + 1; const m = u.message; if (!m || !m.text || String(m.chat.id) !== String(CHAT)) continue;
+        const rt = m.reply_to_message && m.reply_to_message.text; const mm = rt && /\[([a-z0-9]{6})\]/.exec(rt);
+        const sid = mm ? mm[1] : lastSid;
+        if (sid && !m.text.startsWith('/')) { pushReply(sid, m.text); tg('sendMessage', { chat_id: CHAT, text: '✓ Надіслано клієнту [' + sid + ']', reply_to_message_id: m.message_id }).catch(() => {}); }
+      }
+    } catch (e) { await new Promise(r => setTimeout(r, 5000)); }
+  }
+}
+function chatPoll(u, res) {
+  const sid = clean(u.searchParams.get('sid'), 8), after = +u.searchParams.get('after') || 0;
+  const x = sess.get(sid); const out = x ? x.out.filter(o => o.id > after) : [];
+  res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify({ out }));
+}
 async function chatMsg(req, res) {
   try {
     const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
@@ -34,19 +59,21 @@ async function chatMsg(req, res) {
     if (a.length > 40) { res.writeHead(429); return res.end('rate'); }
     const f = JSON.parse((await readBody(req)).toString() || '{}');
     const m = clean(f.m, 500); if (!m) { res.writeHead(400); return res.end('m'); }
-    const text = '💬 Чат на сайті [' + clean(f.sid, 8) + ']\nКлієнт: ' + m + (f.a ? '\nБот: ' + clean(f.a, 300) : '');
+    const sid = clean(f.sid, 6).toLowerCase().replace(/[^a-z0-9]/g, ''); if (sid.length !== 6) { res.writeHead(400); return res.end('sid'); } lastSid = sid; sessOf(sid);
+    const text = '💬 Чат на сайті [' + sid + '] (відповідайте реплаєм)\nКлієнт: ' + m + (f.a ? '\nБот: ' + clean(f.a, 300) : '');
     if (!TOKEN || !CHAT) { res.writeHead(503); return res.end('not configured'); }
-    const r = await fetch('https://api.telegram.org/bot' + TOKEN + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: CHAT, text }) });
+    const r = await fetch('' + API + '/bot' + TOKEN + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: CHAT, text }) });
     res.writeHead(r.ok ? 200 : 502); res.end(r.ok ? 'ok' : 'telegram');
   } catch (e) { res.writeHead(400); res.end('bad'); }
 }
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'); let p = decodeURIComponent(u.pathname);
   if (p === '/api/lead' && req.method === 'POST') return lead(req, res);
+  if (p === '/api/chatpoll' && req.method === 'GET') return chatPoll(u, res);
   if (p === '/api/chatmsg' && req.method === 'POST') return chatMsg(req, res);
   if (p.startsWith('/api/')) { res.writeHead(p === '/api/lead' ? 405 : 404); return res.end(); }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
   let fp = path.normalize(path.join(ROOT, p)); if (!fp.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
   try { if (fs.statSync(fp).isDirectory()) { if (!p.endsWith('/')) { res.writeHead(301, { Location: p + '/' + u.search }); return res.end(); } fp = path.join(fp, 'index.html'); } } catch (e) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('404'); }
   fs.readFile(fp, (e, d) => { if (e) { res.writeHead(404); return res.end('404'); } const ext = path.extname(fp); res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': (ext === '.html' || ext === '.css' || ext === '.js') ? 'no-cache' : 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' }); res.end(d); });
-}).listen(PORT, () => console.log('site on', PORT));
+}).listen(PORT, () => { console.log('site on', PORT); pollTelegram(); });

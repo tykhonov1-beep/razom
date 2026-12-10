@@ -44,6 +44,7 @@ async function reply(t){
  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:H.slice(-10)})});if(r.ok){const j=await r.json();if(j&&j.reply)return j.reply}}catch(e){}
  return answerChatQuestion(t)}
 const SID=Math.random().toString(36).slice(2,8);
-function fwd(m,a){try{fetch('/api/chatmsg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid:SID,m:m,a:a})})}catch(e){}}
+let lastId=0,pt=null;function startPoll(){if(pt)return;let idle=0;pt=setInterval(async()=>{if(++idle>450){clearInterval(pt);pt=null;return}try{const r=await fetch('/api/chatpoll?sid='+SID+'&after='+lastId,{cache:'no-store'});const j=await r.json();for(const o of j.out||[]){lastId=Math.max(lastId,o.id);idle=0;say(o.t,'b');H.push({r:'assistant',c:o.t})}}catch(e){}},4000)}
+function fwd(m,a){startPoll();try{fetch('/api/chatmsg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid:SID,m:m,a:a})})}catch(e){}}
 async function send(t){say(t,'u');H.push({r:'user',c:t});const e=say('…','b');const a=await reply(t);if(!phone(t))fwd(t,a);renderMessage(e,a,'b');H.push({r:'assistant',c:a});m.scrollTop=m.scrollHeight}
 d.querySelector('#cbf').onsubmit=ev=>{ev.preventDefault();const t=i.value.trim();if(!t)return;i.value='';send(t)}})();
