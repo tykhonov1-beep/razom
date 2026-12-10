@@ -7,14 +7,15 @@ const API = process.env.TG_API || 'https://api.telegram.org';
 const hits = new Map();
 function limited(ip) { const now = Date.now(), a = (hits.get(ip) || []).filter(t => now - t < 600000); a.push(now); hits.set(ip, a); return a.length > 8; }
 function readBody(req, max = 20000) { return new Promise((res, rej) => { let n = 0; const c = []; req.on('data', d => { n += d.length; if (n > max) { rej(new Error('big')); req.destroy(); } else c.push(d); }); req.on('end', () => res(Buffer.concat(c))); req.on('error', rej); }); }
+function parseFile(buf, ct) { const m = /boundary=(.+)$/.exec(ct || ''); if (!m) return null; const b = Buffer.from('--' + m[1]); let i = 0; while ((i = buf.indexOf(b, i)) >= 0) { const he = buf.indexOf('\r\n\r\n', i); if (he < 0) break; const head = buf.slice(i + b.length, he).toString('utf8'); const fm = /name="file"; filename="([^"]*)"/.exec(head); const next = buf.indexOf(b, he); if (fm && fm[1] && next > he) { const data = buf.slice(he + 4, next - 2); const ctm = /Content-Type: ([^\r\n]+)/i.exec(head); return data.length ? { name: fm[1].replace(/[^\w.\- ()а-яіїєґА-ЯІЇЄҐ]/g, '_').slice(0, 80), data, type: ctm ? ctm[1] : 'application/octet-stream' } : null; } i = he; } return null; }
 function parseMultipart(buf, ct) { const m = /boundary=(.+)$/.exec(ct || ''); if (!m) return null; const out = {}; const parts = buf.toString('utf8').split('--' + m[1]); for (const p of parts) { const h = /name="([^"]+)"\r\n\r\n([\s\S]*?)\r\n$/.exec(p.replace(/^\r\n/, '')); if (h) out[h[1]] = h[2]; } return out; }
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 async function lead(req, res) {
   try {
     const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
     if (limited(ip)) { res.writeHead(429); return res.end('rate'); }
-    const raw = await readBody(req), ct = req.headers['content-type'] || '';
-    let f = {};
+    const raw = await readBody(req, 6 * 1024 * 1024), ct = req.headers['content-type'] || '';
+    let f = {}; const file = ct.startsWith('multipart/') ? parseFile(raw, ct) : null;
     if (ct.startsWith('multipart/')) f = parseMultipart(raw, ct) || {};
     else if (ct.includes('json')) f = JSON.parse(raw.toString() || '{}');
     else f = Object.fromEntries(new URLSearchParams(raw.toString()));
@@ -24,6 +25,7 @@ async function lead(req, res) {
     if (!TOKEN || !CHAT) { console.error('LEAD (no telegram configured):', text.replace(/\n/g, ' | ')); res.writeHead(503); return res.end('not configured'); }
     const r = await fetch('' + API + '/bot' + TOKEN + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: CHAT, text }) });
     if (!r.ok) { console.error('telegram', r.status, await r.text()); res.writeHead(502); return res.end('telegram'); }
+    if (file) { try { const fd = new FormData(); fd.append('chat_id', String(CHAT)); fd.append('caption', 'Файл до заявки від ' + (clean(f.name, 40) || contact)); fd.append('document', new Blob([file.data], { type: file.type }), file.name); const r2 = await fetch(API + '/bot' + TOKEN + '/sendDocument', { method: 'POST', body: fd }); if (!r2.ok) console.error('telegram doc', r2.status); } catch (e) { console.error('doc error', e.message); } }
     res.writeHead(200); res.end('ok');
   } catch (e) { console.error('lead error', e.message); res.writeHead(400); res.end('bad'); }
 }
