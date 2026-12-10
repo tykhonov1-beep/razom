@@ -43,5 +43,7 @@ async function reply(t){
  if(phone(t)){const ok=await sendLead(t);return ok?'Дякую! Передав заявку менеджеру, він зв’яжеться з вами.':'Не вдалося передати заявку. Напишіть, будь ласка, у Telegram: '+TG}
  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:H.slice(-10)})});if(r.ok){const j=await r.json();if(j&&j.reply)return j.reply}}catch(e){}
  return answerChatQuestion(t)}
-async function send(t){say(t,'u');H.push({r:'user',c:t});const e=say('…','b');const a=await reply(t);renderMessage(e,a,'b');H.push({r:'assistant',c:a});m.scrollTop=m.scrollHeight}
+const SID=Math.random().toString(36).slice(2,8);
+function fwd(m,a){try{fetch('/api/chatmsg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid:SID,m:m,a:a})})}catch(e){}}
+async function send(t){say(t,'u');H.push({r:'user',c:t});const e=say('…','b');const a=await reply(t);if(!phone(t))fwd(t,a);renderMessage(e,a,'b');H.push({r:'assistant',c:a});m.scrollTop=m.scrollHeight}
 d.querySelector('#cbf').onsubmit=ev=>{ev.preventDefault();const t=i.value.trim();if(!t)return;i.value='';send(t)}})();

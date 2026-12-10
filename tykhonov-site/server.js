@@ -26,9 +26,24 @@ async function lead(req, res) {
     res.writeHead(200); res.end('ok');
   } catch (e) { console.error('lead error', e.message); res.writeHead(400); res.end('bad'); }
 }
+const chits = new Map();
+async function chatMsg(req, res) {
+  try {
+    const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+    const now = Date.now(), a = (chits.get(ip) || []).filter(t => now - t < 600000); a.push(now); chits.set(ip, a);
+    if (a.length > 40) { res.writeHead(429); return res.end('rate'); }
+    const f = JSON.parse((await readBody(req)).toString() || '{}');
+    const m = clean(f.m, 500); if (!m) { res.writeHead(400); return res.end('m'); }
+    const text = '💬 Чат на сайті [' + clean(f.sid, 8) + ']\nКлієнт: ' + m + (f.a ? '\nБот: ' + clean(f.a, 300) : '');
+    if (!TOKEN || !CHAT) { res.writeHead(503); return res.end('not configured'); }
+    const r = await fetch('https://api.telegram.org/bot' + TOKEN + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: CHAT, text }) });
+    res.writeHead(r.ok ? 200 : 502); res.end(r.ok ? 'ok' : 'telegram');
+  } catch (e) { res.writeHead(400); res.end('bad'); }
+}
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'); let p = decodeURIComponent(u.pathname);
   if (p === '/api/lead' && req.method === 'POST') return lead(req, res);
+  if (p === '/api/chatmsg' && req.method === 'POST') return chatMsg(req, res);
   if (p.startsWith('/api/')) { res.writeHead(p === '/api/lead' ? 405 : 404); return res.end(); }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
   let fp = path.normalize(path.join(ROOT, p)); if (!fp.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
