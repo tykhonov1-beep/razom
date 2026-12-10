@@ -258,3 +258,8 @@ header .btn:hover,header nav a.btn:hover{background:var(--brass-l);border-color:
 #lead .fb input{background:transparent;border:0;padding:0;height:auto;color:#e4ddcd;width:100%}
 #lead .fb input::file-selector-button{background:var(--brass-l);border:0;color:var(--ink);padding:8px 14px;margin-right:12px;cursor:pointer;font:600 .72rem var(--sans);letter-spacing:.12em;text-transform:uppercase}
 #lead .fb span{text-transform:none;letter-spacing:0;color:#cfc8b8;font-size:.78rem}
+#about .ah{margin-bottom:34px}#about .ah h2{max-width:24ch}
+.ast{display:grid;grid-template-columns:repeat(4,1fr);margin-top:48px;border-top:1px solid var(--ln)}
+.ast>div{padding:26px 20px 6px 0}.ast b{display:block;font:500 2.3rem/1 var(--serif);color:var(--brass);margin-bottom:8px}.ast span{color:var(--mut);font-size:.92rem}
+.astory{margin-top:30px;max-width:72ch}.astory h3{font-size:1.5rem;margin:0 0 10px}.astory p{color:var(--mut);line-height:1.7;margin:0}
+@media(max-width:700px){.ast{grid-template-columns:1fr 1fr}.ast b{font-size:1.9rem}}
