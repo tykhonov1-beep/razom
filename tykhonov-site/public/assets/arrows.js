@@ -1,6 +1,6 @@
 (function(){
   function init(){
-    var sel=['.ct','#gal','.grid.dir'];
+    var sel=['.ct','#gal','.gal','.grid.dir'];
     sel.forEach(function(s){document.querySelectorAll(s).forEach(function(el){
       if(el.dataset.arw)return;el.dataset.arw='1';
       var wrap=document.createElement('div');wrap.className='arw-wrap';el.parentNode.insertBefore(wrap,el);wrap.appendChild(el);
