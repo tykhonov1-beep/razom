@@ -210,3 +210,21 @@ body{padding-bottom:84px}
 .tgm-w{height:96%;width:auto;max-width:92vw;right:2%;top:2%;bottom:auto}
 .lt .card:not(.ph){background:rgba(246,240,226,.9)}
 @media(max-width:700px){.tgm-w{height:auto;width:150vw;max-width:none;right:-40%;top:auto;bottom:0}}
+
+/* v11 all sections dark; mark lives on dark; animated header logo */
+.lt{--bg:#0f1114;--bg2:#1a1c20;--tx:#eceae4;--mut:#a3a8ae;--ln:#2c3036;background:radial-gradient(760px 340px at 12% 0,rgba(224,164,58,.10),transparent 70%),linear-gradient(180deg,#25221d,#1b1a17)!important;color:var(--tx)}
+.lt h2,.lt .card h3,.lt h3{color:var(--tx)}
+.lt .card:not(.ph){background:rgba(34,36,41,.92);border:1px solid #33373e;box-shadow:0 14px 34px -20px rgba(0,0,0,.7)}
+.lt .num{color:var(--ac)}.lt .btn.g{color:var(--tx);border-color:#3a414b}
+.lt section:before,section.lt:before{background:var(--ac)}
+.lt details{background:transparent;border-color:#33373e}
+.lt .chips button{background:#22252a;color:var(--tx);border-color:#3a3f46}.lt .chips button.on{background:var(--ac);color:#15120a;border-color:var(--ac)}
+.lt a.card:hover{border-color:var(--ac)}
+.tgm-l path{stroke:#f3e7cc}.tgm-fill path{fill:#f3e7cc}.tgm-go .tgm-fill path{opacity:.12}
+.tgm-w{opacity:.95}
+.tgm-h{display:inline-block;width:71px;height:36px;flex:none}.tgm-h .tgm{display:block}
+.tgm-h .tgm-l path{stroke:#eceae4;stroke-width:9}.tgm-h .tgm-o path{stroke:#e0a43a;stroke-width:18}.tgm-h .tgm-fill path{fill:#eceae4}.tgm-h.tgm-go .tgm-fill path{opacity:.14}
+.tgm-h .tgm{transition:opacity .9s}.tgm-h.tgm-out .tgm{opacity:0}
+@media(prefers-reduced-motion:reduce){.tgm-h.tgm-out .tgm{opacity:1}}
+.tgm-l path{stroke-width:1.7;stroke:#efe3c8}.tgm-o path{stroke-width:3.4;stroke:#d9a845}.tgm-t{fill:#d9a845!important}
+.tgm-h .tgm-l path{stroke-width:7}.tgm-h .tgm-o path{stroke-width:13}.tgm-w{opacity:.85}

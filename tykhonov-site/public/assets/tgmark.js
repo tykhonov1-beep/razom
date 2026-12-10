@@ -11,7 +11,14 @@ function svg(){
   h+='</g><path class="tgm-t" d="'+T+'"/></svg>';
   return h;
 }
-function init(){
+function hdr(){
+  var im=document.querySelector('header .logo img');if(!im)return;
+  var sp=document.createElement('span');sp.className='tgm-h';sp.innerHTML=svg();im.parentNode.replaceChild(sp,im);
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){sp.classList.add('tgm-go');return;}
+  function cyc(){sp.classList.remove('tgm-go','tgm-out');void sp.offsetWidth;sp.classList.add('tgm-go');setTimeout(function(){sp.classList.add('tgm-out');},6800);}
+  cyc();setInterval(cyc,9000);
+}
+function init(){hdr();
   var secs=document.querySelectorAll('section.lt,.lt.band');if(!secs.length)return;
   var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('tgm-go');io.unobserve(e.target);}});},{threshold:.25}):null;
   secs.forEach(function(s){
