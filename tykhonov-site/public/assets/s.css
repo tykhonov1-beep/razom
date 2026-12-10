@@ -180,3 +180,11 @@ body{padding-bottom:84px}
 .galw{position:relative}.galw .gb{all:unset;cursor:pointer;position:absolute;top:110px;z-index:3;width:44px;height:44px;border-radius:50%;background:var(--ac);color:#111;font-size:22px;font-weight:700;text-align:center;line-height:44px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .galw .gb.l{left:-14px}.galw .gb.r{right:-14px}
 @media(max-width:700px){#gal a{width:72vw;height:220px}.galw .gb{display:none}}
+
+/* v9 softer contrast: sand light sections, lifted dark */
+.lt{--mut:#4f5654;--ln:#cdbfa4;background:linear-gradient(180deg,#e8dfcc,#ddd2ba)}
+.lt .card{background:#f4eee1;border-color:#c9bb9f;box-shadow:0 14px 34px -18px rgba(60,42,8,.55)}
+.chips button{background:#f1eadb;border-color:#bfb092}
+.chips button.on{background:#1b1d21;border-color:#1b1d21}
+.dk{background:radial-gradient(760px 340px at 88% 0,rgba(224,164,58,.15),transparent 70%),radial-gradient(600px 300px at 0 100%,rgba(70,110,160,.1),transparent 70%),linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(180deg,#1f2328,#181b1f)}
+.lt details{background:#f1eadb}
