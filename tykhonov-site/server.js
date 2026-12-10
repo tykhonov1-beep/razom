@@ -29,6 +29,17 @@ async function lead(req, res) {
     res.writeHead(200); res.end('ok');
   } catch (e) { console.error('lead error', e.message); res.writeHead(400); res.end('bad'); }
 }
+async function chanPost(req, res) {
+  try {
+    const KEY = process.env.POST_KEY || '';
+    if (!KEY || !TOKEN || req.headers['x-post-key'] !== KEY) { res.writeHead(403); return res.end('no'); }
+    const f = JSON.parse((await readBody(req, 20000)).toString() || '{}');
+    const text = String(f.text || '').slice(0, 4000); if (!text) { res.writeHead(400); return res.end('text'); }
+    const r = await fetch(API + '/bot' + TOKEN + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: process.env.CHANNEL || '@TykhonovGroup_Build', text }) });
+    const j = await r.json().catch(() => ({}));
+    res.writeHead(r.ok ? 200 : 502, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: r.ok, d: j.description || '' }));
+  } catch (e) { res.writeHead(400); res.end('bad'); }
+}
 const chits = new Map(), sess = new Map(); let lastSid = '', seq = 0;
 function sessOf(id) { let x = sess.get(id); if (!x) { x = { out: [], t: Date.now() }; sess.set(id, x); if (sess.size > 500) { const k = sess.keys().next().value; sess.delete(k); } } return x; }
 function pushReply(sid, text) { const x = sessOf(sid); x.out.push({ id: ++seq, t: text.slice(0, 1500) }); if (x.out.length > 50) x.out.shift(); }
@@ -70,6 +81,7 @@ async function chatMsg(req, res) {
 }
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'); let p = decodeURIComponent(u.pathname);
+  if (p === '/api/post' && req.method === 'POST') return chanPost(req, res);
   if (p === '/api/lead' && req.method === 'POST') return lead(req, res);
   if (p === '/api/chatpoll' && req.method === 'GET') return chatPoll(u, res);
   if (p === '/api/chatmsg' && req.method === 'POST') return chatMsg(req, res);
