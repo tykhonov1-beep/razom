@@ -110,7 +110,7 @@ footer { margin-top: 24px; color: var(--muted); font-size: 13px; display: flex; 
 
   <section class="hero">
     <h1>Збудуйте меблі за розмірами вашої кімнати</h1>
-    <p>Оберіть шафу або кухню, задайте розміри, матеріал і фурнітуру. Одразу побачите меблі в 3D і орієнтовну вартість. Можна поставити їх на фото вашої кімнати.</p>
+    <p>Оберіть шафу, кухню або спальню (ліжко й тумби), задайте розміри, матеріал і фурнітуру. Одразу побачите меблі в 3D і орієнтовну вартість. Можна поставити їх на фото вашої кімнати.</p>
   </section>
 
   <div class="layout">
@@ -133,7 +133,7 @@ footer { margin-top: 24px; color: var(--muted); font-size: 13px; display: flex; 
       <div class="card" id="controls">
         <div class="seg" id="kindSeg" style="margin-bottom:18px">
           <input type="radio" name="kind" id="k-w" value="wardrobe" checked><label for="k-w">Шафа</label>
-          <input type="radio" name="kind" id="k-k" value="kitchen"><label for="k-k">Кухня</label>
+          <input type="radio" name="kind" id="k-k" value="kitchen"><label for="k-k">Кухня</label><input type="radio" name="kind" id="k-b" value="bedroom"><label for="k-b">Спальня</label>
         </div>
         <div id="wSteps">
         <div class="step"><div class="num">1</div><h2>Тип і розміри</h2>
@@ -157,6 +157,8 @@ footer { margin-top: 24px; color: var(--muted); font-size: 13px; display: flex; 
 <div class="check"><input type="checkbox" id="cornice"><label for="cornice">Карниз зверху</label></div><div class="check"><input type="checkbox" id="ledIn"><label for="ledIn">LED усередині секцій</label></div><div class="check"><input type="checkbox" id="ledTop"><label for="ledTop">LED зверху (світло на стіну)</label></div><div class="check"><input type="checkbox" id="ledBase"><label for="ledBase">LED знизу (світло на підлогу)</label></div><p class="sub" style="margin:0">Усередині підсвітку видно, коли двері відчинені. Натисніть «Відчинити двері».</p>
           </div></div>
         </div>
+        <div id="bSteps" hidden>
+          <div class="step"><div class="num">1</div><h2>Ліжко: розмір</h2><div class="body"><div class="sub">Ширина спального місця</div><div class="seg" style="margin-bottom:8px"><input type="radio" name="bw" id="bw-140" value="140"><label for="bw-140">140 см</label><input type="radio" name="bw" id="bw-160" value="160" checked><label for="bw-160">160 см</label><input type="radio" name="bw" id="bw-180" value="180"><label for="bw-180">180 см</label><input type="radio" name="bw" id="bw-200" value="200"><label for="bw-200">200 см</label></div><div class="sub">Довжина</div><div class="seg" style="margin-bottom:8px"><input type="radio" name="bl" id="bl-190" value="190"><label for="bl-190">190 см</label><input type="radio" name="bl" id="bl-200" value="200" checked><label for="bl-200">200 см</label></div><div class="row"><label for="bhh">Висота узголів'я від підлоги</label><output id="bhho"></output><input type="range" id="bhh" min="80" max="150" step="5" value="110"></div></div></div><div class="step"><div class="num">2</div><h2>Узголів'я і основа</h2><div class="body"><div class="sub">Узголів'я</div><div class="seg" style="margin-bottom:8px"><input type="radio" name="bhs" id="bhs-soft" value="soft" checked><label for="bhs-soft">М'яке</label><input type="radio" name="bhs" id="bhs-panel" value="panel"><label for="bhs-panel">Панель</label><input type="radio" name="bhs" id="bhs-slats" value="slats"><label for="bhs-slats">Рейки</label><input type="radio" name="bhs" id="bhs-wide" value="wide"><label for="bhs-wide">М'яке на всю стіну</label></div><div class="sub">Основа</div><div class="seg" style="margin-bottom:8px"><input type="radio" name="bbase" id="bbase-legs" value="legs"><label for="bbase-legs">На ніжках</label><input type="radio" name="bbase" id="bbase-plat" value="plat" checked><label for="bbase-plat">Суцільна</label><input type="radio" name="bbase" id="bbase-lift" value="lift"><label for="bbase-lift">Підйомний механізм</label><input type="radio" name="bbase" id="bbase-drw" value="drw"><label for="bbase-drw">Із шухлядами</label></div></div></div><div class="step"><div class="num">3</div><h2>Тумби</h2><div class="body"><div class="seg" style="margin-bottom:8px"><input type="radio" name="bnt" id="bnt-two" value="two" checked><label for="bnt-two">Дві</label><input type="radio" name="bnt" id="bnt-one" value="one"><label for="bnt-one">Одна</label><input type="radio" name="bnt" id="bnt-none" value="none"><label for="bnt-none">Немає</label></div><div class="sub">Вигляд</div><div class="seg" style="margin-bottom:8px"><input type="radio" name="bnst" id="bnst-float" value="float" checked><label for="bnst-float">Підвісні</label><input type="radio" name="bnst" id="bnst-legs" value="legs"><label for="bnst-legs">На ніжках</label></div><div class="sub">Шухляди</div><div class="seg" style="margin-bottom:8px"><input type="radio" name="bndr" id="bndr-1" value="1"><label for="bndr-1">1</label><input type="radio" name="bndr" id="bndr-2" value="2" checked><label for="bndr-2">2</label></div><div class="row"><label for="bntw">Ширина тумби</label><output id="bntwo"></output><input type="range" id="bntw" min="35" max="60" step="5" value="45"></div></div></div><div class="step"><div class="num">4</div><h2>Колір</h2><div class="body"><div class="sub">Тканина узголів'я і ліжка</div><div class="swatches" id="bfab"></div><div class="sub">Корпус і тумби</div><div class="swatches" id="bmats"></div><div class="sub">Постіль</div><div class="swatches" id="bbed"></div></div></div><div class="step"><div class="num">5</div><h2>Додатково</h2><div class="body"><div class="check"><input type="checkbox" id="bledBed"><label for="bledBed">LED під ліжком</label></div><div class="check"><input type="checkbox" id="bledHead"><label for="bledHead">LED над узголів'ям</label></div><div class="check"><input type="checkbox" id="bledNt"><label for="bledNt">LED під тумбами</label></div></div></div></div>
         <div id="kSteps" hidden>
           <div class="step"><div class="num">1</div><h2>Планування і розміри</h2>
             <div class="body">
@@ -331,11 +333,18 @@ footer { margin-top: 24px; color: var(--muted); font-size: 13px; display: flex; 
   ['soft', 'cornice', 'ledIn', 'ledTop', 'ledBase'].forEach(function (k) { $(k).addEventListener('change', function (e) { S[k] = e.target.checked; update(true); }); });
   presets(); doorList(); secList();
   function setKind(k) {
-    cam.zk = 1; S.kind = k; $('wSteps').hidden = k !== 'wardrobe'; $('kSteps').hidden = k !== 'kitchen'; $('open').textContent = k === 'kitchen' ? 'Відчинити все' : 'Відчинити двері'; $('open').setAttribute('aria-pressed', 'false'); openGoal = 0; kdGoal = 0; $('hint').textContent = k === 'kitchen' ? 'Клікніть на дверцята чи шухляду, щоб відкрити. Тягніть, щоб повернути' : 'Потягніть, щоб повернути. Колесо миші: наближення';
-    cam.az = k === 'kitchen' ? (K.layout === 'L' ? 0.42 : 0.3) : 0.68; $('hint').textContent = k === 'kitchen' ? 'Клікніть на дверцята чи шухляду, щоб відкрити. Тягніть, щоб повернути' : 'Клікніть двері, щоб відкрити. Тягніть, щоб повернути';
+    cam.zk = 1; S.kind = k; $('wSteps').hidden = k !== 'wardrobe'; $('kSteps').hidden = k !== 'kitchen'; $('bSteps').hidden = k !== 'bedroom';
+    $('open').textContent = k === 'wardrobe' ? 'Відчинити двері' : 'Відчинити все'; $('open').setAttribute('aria-pressed', 'false'); openGoal = 0; kdGoal = 0;
+    cam.az = k === 'kitchen' ? (K.layout === 'L' ? 0.42 : 0.3) : k === 'bedroom' ? 0.5 : 0.68; cam.el = k === 'bedroom' ? 0.28 : 0.2;
+    $('hint').textContent = k === 'wardrobe' ? 'Клікніть двері, щоб відкрити. Тягніть, щоб повернути' : k === 'bedroom' ? 'Клікніть шухляду тумби чи ліжка, щоб відкрити. Тягніть, щоб повернути' : 'Клікніть на дверцята чи шухляду, щоб відкрити. Тягніть, щоб повернути';
     update(true);
   }
   document.querySelectorAll('input[name=kind]').forEach(function (el) { el.addEventListener('change', function () { setKind(el.value); }); });
+  [['bw', 'w'], ['bl', 'l'], ['bhs', 'hs'], ['bbase', 'base'], ['bnt', 'nt'], ['bnst', 'nst'], ['bndr', 'ndr'], ['bfab', 'fab'], ['bmat', 'mat'], ['bbed', 'bed']].forEach(function (r) {
+    document.querySelectorAll('input[name=' + r[0] + ']').forEach(function (el) { el.addEventListener('change', function () { BD[r[1]] = (r[1] === 'w' || r[1] === 'l' || r[1] === 'ndr') ? Number(el.value) : el.value; if (r[1] === 'base') { kdGoal = 0; $('open').setAttribute('aria-pressed', 'false'); } update(true); }); });
+  });
+  [['bhh', 'hh'], ['bntw', 'ntw']].forEach(function (r) { var el = $(r[0]), out = $(r[0] + 'o'); out.textContent = el.value + ' см'; el.addEventListener('input', function () { BD[r[1]] = Number(el.value); out.textContent = el.value + ' см'; update(true); }); });
+  [['bledBed', 'ledBed'], ['bledHead', 'ledHead'], ['bledNt', 'ledNt']].forEach(function (r) { $(r[0]).addEventListener('change', function (e) { BD[r[1]] = e.target.checked; update(true); }); });
   [['ka', 'a'], ['kb', 'b'], ['khc', 'hc'], ['kbd', 'bd'], ['kuh', 'uh'], ['kud', 'ud'], ['kug', 'ug']].forEach(function (r) {
     var el = $(r[0]), out = $(r[0] + 'o'); out.textContent = el.value + ' см';
     el.addEventListener('input', function () { K[r[1]] = Number(el.value); out.textContent = el.value + ' см'; update(true); });
@@ -434,7 +443,7 @@ footer { margin-top: 24px; color: var(--muted); font-size: 13px; display: flex; 
       'Орієнтовно: ' + fmt.format(c.lo) + ' – ' + fmt.format(c.hi) + ' грн'
     ].join('\n');
   }
-  function renderPrice() { if (S.kind === 'kitchen') renderKitchenPrice(); else renderWardrobePrice(); }
+  function renderPrice() { if (S.kind === 'kitchen') renderKitchenPrice(); else if (S.kind === 'bedroom') renderBedroomPrice(); else renderWardrobePrice(); }
   function renderWardrobePrice() {
     var c = calc(), n = S.type === 'none' ? 0 : S.n;
     $('range').textContent = fmt.format(c.lo) + ' – ' + fmt.format(c.hi) + ' грн';
@@ -910,7 +919,138 @@ footer { margin-top: 24px; color: var(--muted); font-size: 13px; display: flex; 
     model.position.z = 0;
     applyOpen(); layoutRoom();
   }
-  function build() { if (S.kind === 'kitchen') buildKitchen(); else buildWardrobe(); centerCam(); }
+
+  // ---------- спальня ----------
+  var BT = { bFrame: 9000, bPlate: 0.45, bSoft: 7500, bPanel: 4500, bSlats: 7000, bWide: 9500, bLift: 8500, bDrw: 7000, bLeg: 0, bNt: 5500, bNtDr: 1200, bFloat: 1500, bLegs: 600, bLed: 1800, bLedHead: 2200, bLedNt: 900 };
+  var BTL = { bFrame: 'Каркас ліжка, база', bPlate: 'Каркас: множник до ціни плити за м²', bSoft: 'М\'яке узголів\'я, за м²', bPanel: 'Панель-узголів\'я, за м²', bSlats: 'Рейки-узголів\'я, за м²', bWide: 'М\'яке на всю стіну, за м²', bLift: 'Підйомний механізм', bDrw: 'Шухляди в основі, пара', bNt: 'Тумба, база', bNtDr: 'Шухляда тумби', bFloat: 'Підвісне кріплення, за тумбу', bLegs: 'Ніжки тумби', bLed: 'LED під ліжком', bLedHead: 'LED над узголів\'ям', bLedNt: 'LED під тумбами' };
+  var FABS = [
+    { id: 'sand', name: 'Пісок', color: '#cdbba0' }, { id: 'greige', name: 'Грейдж', color: '#a9a095' }, { id: 'olive', name: 'Оливка', color: '#6f7458' },
+    { id: 'graph', name: 'Графіт', color: '#4a4d52' }, { id: 'navy', name: 'Темно-синій', color: '#2f3b54' }, { id: 'terra', name: 'Теракота', color: '#b0694c' },
+    { id: 'cream', name: 'Крем', color: '#e8dfce' }, { id: 'rose', name: 'Пудра', color: '#c9a6a0' }, { id: 'blk', name: 'Чорний', color: '#1f2021' }
+  ];
+  var BEDS = [{ id: 'white', name: 'Білий', color: '#f1efe9' }, { id: 'grey', name: 'Сірий', color: '#bfc0bf' }, { id: 'beige', name: 'Беж', color: '#d9cdb8' }, { id: 'green', name: 'Зелений', color: '#7d8c70' }, { id: 'dark', name: 'Темний', color: '#4a4d52' }];
+  var BD = { w: 160, l: 200, hh: 110, hs: 'soft', base: 'plat', nt: 'two', nst: 'float', ndr: 2, ntw: 45, fab: 'sand', mat: 'sonoma', bed: 'white', ledBed: false, ledHead: false, ledNt: false };
+  function bfab(id) { return FABS.filter(function (m) { return m.id === id; })[0] || FABS[0]; }
+  function bbed(id) { return BEDS.filter(function (m) { return m.id === id; })[0] || BEDS[0]; }
+  FABS.forEach(function (m) { $('bfab').insertAdjacentHTML('beforeend', '<input type="radio" name="bfab" id="bf-' + m.id + '" value="' + m.id + '"' + (m.id === BD.fab ? ' checked' : '') + '><label for="bf-' + m.id + '"><i style="background:' + m.color + '"></i>' + m.name + '</label>'); });
+  MATS.forEach(function (m) { $('bmats').insertAdjacentHTML('beforeend', '<input type="radio" name="bmat" id="bm-' + m.id + '" value="' + m.id + '"' + (m.id === BD.mat ? ' checked' : '') + '><label for="bm-' + m.id + '"><i style="background:' + m.color + '"></i>' + m.name + '</label>'); });
+  BEDS.forEach(function (m) { $('bbed').insertAdjacentHTML('beforeend', '<input type="radio" name="bbed" id="bb-' + m.id + '" value="' + m.id + '"' + (m.id === BD.bed ? ' checked' : '') + '><label for="bb-' + m.id + '"><i style="background:' + m.color + '"></i>' + m.name + '</label>'); });
+  function bedGeom() {
+    var W = BD.w / 100, L = BD.l / 100, hh = BD.hh / 100, base = BD.base;
+    var legH = base === 'legs' ? 0.18 : 0.06, fh = base === 'lift' ? 0.34 : base === 'drw' ? 0.30 : 0.24;
+    var top = legH + fh, ntN = BD.nt === 'two' ? 2 : BD.nt === 'one' ? 1 : 0, ntw = BD.ntw / 100;
+    return { W: W, L: L, hh: hh, legH: legH, fh: fh, top: top, ntN: ntN, ntw: ntw, hw: BD.hs === 'wide' ? W + 2 * (ntw + 0.1) + 0.1 : W + 0.12 };
+  }
+  function calcBedroom() {
+    var g = bedGeom(), m = matById(BD.mat), area = g.W * g.L, harea = g.hw * Math.max(0.3, g.hh - g.legH);
+    var frame = BT.bFrame + area * m.rate * BT.bPlate + (BD.base === 'legs' ? BT.bLeg : 0);
+    var head = harea * ({ soft: BT.bSoft, panel: BT.bPanel, slats: BT.bSlats, wide: BT.bWide }[BD.hs]);
+    var mech = BD.base === 'lift' ? BT.bLift : BD.base === 'drw' ? BT.bDrw : 0;
+    var nts = g.ntN * (BT.bNt + BD.ndr * BT.bNtDr + (BD.nst === 'float' ? BT.bFloat : BT.bLegs) + g.ntw * 4000 * 0.4);
+    var led = (BD.ledBed ? BT.bLed : 0) + (BD.ledHead ? BT.bLedHead : 0) + (BD.ledNt && g.ntN ? BT.bLedNt * g.ntN : 0);
+    var sum = frame + head + mech + nts + led, work = sum * T.work / 100, total = sum + work;
+    return { rows: [['Каркас ліжка', frame + mech], ['Узголів\'я', head], ['Тумби', nts], ['Підсвітка', led], ['Робота і монтаж', work]], lo: round100(total * (1 - T.spread / 100)), hi: round100(total * (1 + T.spread / 100)), g: g, m: m };
+  }
+  function renderBedroomPrice() {
+    var c = calcBedroom(), g = c.g, nm = { two: 'дві тумби', one: 'одна тумба', none: 'без тумб' }[BD.nt];
+    var hsn = { soft: 'м\'яке', panel: 'панель', slats: 'рейки', wide: 'м\'яке на всю стіну' }[BD.hs], bn = { legs: 'на ніжках', plat: 'суцільна основа', lift: 'підйомний механізм', drw: 'шухляди в основі' }[BD.base];
+    $('range').textContent = fmt.format(c.lo) + ' – ' + fmt.format(c.hi) + ' грн';
+    $('chosen').textContent = 'Ліжко ' + BD.w + '×' + BD.l + ' см · ' + nm + ' · ' + bfab(BD.fab).name;
+    $('dim').textContent = 'Ліжко ' + BD.w + '×' + BD.l + ' см, узголів\'я ' + BD.hh + ' см';
+    $('break').innerHTML = c.rows.filter(function (r) { return r[1] > 0; }).map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + fmt.format(round100(r[1])) + '</td></tr>'; }).join('');
+    var ledL = [BD.ledBed && 'під ліжком', BD.ledHead && 'над узголів\'ям', BD.ledNt && g.ntN && 'під тумбами'].filter(Boolean).join(', ');
+    $('summary').textContent = ['Заявка: спальня, ліжко', 'Розмір: ' + BD.w + '×' + BD.l + ' см, висота узголів\'я ' + BD.hh + ' см', 'Узголів\'я: ' + hsn + ', ' + bfab(BD.fab).name, 'Основа: ' + bn + ', корпус ' + c.m.name,
+      'Тумби: ' + nm + (g.ntN ? ', ' + BD.ntw + ' см, ' + (BD.nst === 'float' ? 'підвісні' : 'на ніжках') + ', шухляд: ' + BD.ndr : ''), 'Постіль: ' + bbed(BD.bed).name, 'Підсвітка: ' + (ledL || 'немає'), 'Орієнтовно: ' + fmt.format(c.lo) + ' – ' + fmt.format(c.hi) + ' грн'].join('\n');
+  }
+  function buildBedroom() {
+    clearModel(); doorsFn = []; kd = []; kHit = [];
+    var g = bedGeom(), W = g.W, L = g.L, hh = g.hh, legH = g.legH, fh = g.fh, top = g.top;
+    var mt = matById(BD.mat), fb = bfab(BD.fab), bd = bbed(BD.bed);
+    var wood = mk({ color: mt.color, roughness: 0.75, envMapIntensity: 0.35 });
+    var fab = mk({ color: fb.color, roughness: 0.95, envMapIntensity: 0.15 });
+    var fabD = mk({ color: new THREE.Color(fb.color).multiplyScalar(0.82), roughness: 0.95 });
+    var mattM = mk({ color: 0xf4f2ee, roughness: 0.9 }), linen = mk({ color: bd.color, roughness: 0.95 }), linenD = mk({ color: new THREE.Color(bd.color).multiplyScalar(0.9), roughness: 0.95 });
+    var pil = mk({ color: new THREE.Color(bd.color).lerp(new THREE.Color(0xffffff), 0.5), roughness: 0.95 });
+    var dark = mk({ color: 0x24292b, roughness: 0.8 }), metal = mk({ color: 0xc3c8cc, metalness: 0.85, roughness: 0.3, envMapIntensity: 1 });
+    var inside = mk({ color: 0xe4dfd5, roughness: 0.9 });
+    var ledMat = new THREE.MeshBasicMaterial({ color: 0xffe0a8 });
+    function reg(mesh, q) { mesh.userData.kd = q; kHit.push(mesh); }
+    var hth = 0.09, z0 = hth, zb = z0 + 0.02;
+    // узголів'я
+    var hmat = BD.hs === 'panel' ? wood : fab;
+    var hy = legH * 0 + (hh) / 2;
+    box(g.hw, hh, hth, hmat, 0, hh / 2, hth / 2);
+    if (BD.hs === 'soft' || BD.hs === 'wide') {
+      var nstr = Math.max(3, Math.round(g.hw / 0.28));
+      for (var i = 1; i < nstr; i++) box(0.006, hh - 0.16, 0.004, fabD, -g.hw / 2 + g.hw * i / nstr, hh / 2 - 0.02, hth + 0.002);
+      box(g.hw, 0.03, hth + 0.006, fabD, 0, hh - 0.015, (hth + 0.006) / 2);
+    }
+    if (BD.hs === 'slats') {
+      var ns = Math.round(g.hw / 0.07); for (var j = 0; j < ns; j++) box(0.035, hh - top * 0.4, 0.03, wood, -g.hw / 2 + 0.035 + j * (g.hw - 0.07) / (ns - 1), (hh + top * 0.4) / 2, hth + 0.015);
+    }
+    // каркас
+    var fw = W + 0.1, fl = L + 0.04;
+    if (BD.base === 'legs') {
+      [[-1, 0], [1, 0], [-1, 1], [1, 1]].forEach(function (c) { box(0.05, legH, 0.05, dark, c[0] * (fw / 2 - 0.05), legH / 2, z0 + 0.06 + c[1] * (fl - 0.12)); });
+    } else {
+      box(fw - 0.08, legH, fl - 0.08, dark, 0, legH / 2, z0 + fl / 2);
+    }
+    box(fw, fh, fl, BD.base === 'plat' || BD.base === 'drw' || BD.base === 'lift' ? fab : fab, 0, legH + fh / 2, z0 + fl / 2);
+    // матрац і постіль (для підйомної основи піднімаються)
+    var mg = new THREE.Group(); mg.position.set(0, top, z0 + 0.02); model.add(mg);
+    var mz = L / 2 + 0.01;
+    var mm = box(W, 0.22, L - 0.02, mattM, 0, 0.11, mz, mg);
+    box(W + 0.02, 0.05, L * 0.66, linen, 0, 0.245, L - 0.02 - L * 0.33 - 0.0, mg);
+    box(W + 0.03, 0.2, L * 0.66, linenD, 0, 0.13, L - 0.02 - L * 0.33, mg);
+    var np = W >= 1.5 ? 2 : 1;
+    for (var k = 0; k < np; k++) { var px = np === 1 ? 0 : (k ? 1 : -1) * W * 0.25; box(Math.min(0.62, W / np - 0.08), 0.13, 0.4, pil, px, 0.285, 0.26, mg); }
+    box(W + 0.03, 0.02, 0.5, linenD, 0, 0.255, L * 0.34, mg);
+    if (BD.base === 'lift') {
+      var lq = { t: kdGoal, goal: kdGoal, fn: function (a) { mg.rotation.x = -a * 0.62; } }; kd.push(lq); mg.rotation.x = -kdGoal * 0.62;
+      mg.children.forEach(function (c) { if (c.isMesh) reg(c, lq); });
+      box(0.03, 0.14, 0.03, metal, -fw / 2 + 0.1, top - 0.07, z0 + 0.04);
+    }
+    // шухляди в основі, зі сторони ніг ліжка
+    if (BD.base === 'drw') {
+      var dh = fh - 0.04, dw = (fw - 0.06) / 2 - 0.004;
+      [-1, 1].forEach(function (sd) {
+        var pv = new THREE.Group(); pv.position.set(sd * (dw / 2 + 0.002), legH + fh / 2, z0 + fl + 0.0); model.add(pv);
+        var q = { t: kdGoal, goal: kdGoal, fn: function (a) { pv.position.z = z0 + fl + a * 0.55; } }; kd.push(q); pv.position.z = z0 + fl + kdGoal * 0.55;
+        reg(box(dw, dh, 0.02, fab, 0, 0, 0.01, pv), q);
+        box(dw - 0.04, dh - 0.06, 0.6, inside, 0, -0.01, -0.3, pv);
+        box(0.18, 0.012, 0.02, metal, 0, dh / 2 - 0.03, 0.03, pv);
+      });
+    }
+    // LED під ліжком
+    if (BD.ledBed) {
+      box(fw - 0.2, 0.012, 0.014, ledMat, 0, 0.012 + (BD.base === 'legs' ? legH - 0.02 : 0.03), z0 + fl - 0.03);
+      box(0.014, 0.012, fl - 0.2, ledMat, -fw / 2 + 0.04, 0.012 + (BD.base === 'legs' ? legH - 0.02 : 0.03), z0 + fl / 2);
+      box(0.014, 0.012, fl - 0.2, ledMat, fw / 2 - 0.04, 0.012 + (BD.base === 'legs' ? legH - 0.02 : 0.03), z0 + fl / 2);
+    }
+    if (BD.ledHead) box(g.hw - 0.1, 0.014, 0.014, ledMat, 0, hh + 0.02, 0.03);
+    // тумби
+    var ntd = 0.4, nth = BD.nst === 'float' ? 0.32 : 0.34, nty = BD.nst === 'float' ? 0.26 : 0.18 + 0.0;
+    var sides = BD.nt === 'two' ? [-1, 1] : BD.nt === 'one' ? [1] : [];
+    sides.forEach(function (sd) {
+      var nx = sd * (fw / 2 + 0.03 + g.ntw / 2);
+      if (BD.nst === 'legs') { [[-1, 0], [1, 0], [-1, 1], [1, 1]].forEach(function (c) { box(0.03, 0.18, 0.03, dark, nx + c[0] * (g.ntw / 2 - 0.04), 0.09, hth + 0.05 + c[1] * (ntd - 0.1)); }); }
+      var by = BD.nst === 'float' ? 0.22 : 0.18;
+      box(g.ntw, nth + 0.06 + (BD.ndr - 1) * 0.08, ntd, wood, nx, by + (nth + 0.06 + (BD.ndr - 1) * 0.08) / 2, hth + ntd / 2);
+      var th = nth + 0.06 + (BD.ndr - 1) * 0.08, dh2 = (th - 0.04) / BD.ndr;
+      for (var d = 0; d < BD.ndr; d++) {
+        var dy = by + 0.02 + dh2 * (d + 0.5), pv = new THREE.Group(); pv.position.set(nx, dy, hth + ntd); model.add(pv);
+        (function (pv, zz) { var q = { t: kdGoal, goal: kdGoal, fn: function (a) { pv.position.z = zz + a * 0.28; } }; kd.push(q); pv.position.z = zz + kdGoal * 0.28; reg(box(g.ntw - 0.02, dh2 - 0.008, 0.02, wood, 0, 0, 0.01, pv), q); box(g.ntw - 0.06, dh2 - 0.05, 0.3, inside, 0, -0.005, -0.15, pv); })(pv, hth + ntd);
+        box(Math.min(0.14, g.ntw - 0.1), 0.012, 0.02, metal, nx - nx, dh2 / 2 - 0.02, 0.03, pv);
+      }
+      if (BD.ledNt) box(g.ntw - 0.08, 0.012, 0.014, ledMat, nx, by - 0.01, hth + ntd - 0.04);
+    });
+    var wide = g.hw + (g.ntN ? 0 : 0.2);
+    cam.la = roomMode ? 6.2 : Math.max(4.8, Math.max(wide * 1.9, L * 1.9));
+    cam.dist = cam.la * cam.zk; cam.ty = 0.65;
+    model.position.z = 0;
+    applyOpen(); layoutRoom();
+  }
+  function build() { if (S.kind === 'kitchen') buildKitchen(); else if (S.kind === 'bedroom') buildBedroom(); else buildWardrobe(); centerCam(); }
   function centerCam() { try { if (roomMode) { cam.cx = 0; cam.cz = 0; return; } model.updateMatrixWorld(true); var bx = new THREE.Box3().setFromObject(model); if (bx.isEmpty()) return; var c = bx.getCenter(new THREE.Vector3()); cam.cx = c.x; cam.cz = c.z; } catch (e) { cam.cx = 0; cam.cz = 0; } }
 
   // ---------- запасний 2D-рендер, коли WebGL недоступний ----------
@@ -1020,9 +1160,9 @@ footer { margin-top: 24px; color: var(--muted); font-size: 13px; display: flex; 
   stage.addEventListener('pointerup', pu, true); stage.addEventListener('pointercancel', pu, true);
 
   $('open').addEventListener('click', function (e) {
-    kdGoal = kdGoal ? 0 : 1; kd.forEach(function (q) { q.goal = kdGoal; }); e.target.setAttribute('aria-pressed', String(!!kdGoal)); e.target.textContent = kdGoal ? (S.kind === 'kitchen' ? 'Зачинити все' : 'Зачинити двері') : (S.kind === 'kitchen' ? 'Відчинити все' : 'Відчинити двері');
+    kdGoal = kdGoal ? 0 : 1; kd.forEach(function (q) { q.goal = kdGoal; }); e.target.setAttribute('aria-pressed', String(!!kdGoal)); e.target.textContent = kdGoal ? (S.kind !== 'wardrobe' ? 'Зачинити все' : 'Зачинити двері') : (S.kind !== 'wardrobe' ? 'Відчинити все' : 'Відчинити двері');
   });
-  $('reset').addEventListener('click', function () { cam.az = S.kind === 'kitchen' ? (K.layout === 'L' ? 0.42 : 0.3) : 0.68; cam.el = 0.2; roomX = roomY = 0; roomScale = 1; $('scale').value = 100; $('so').textContent = '100%'; build(); });
+  $('reset').addEventListener('click', function () { cam.az = S.kind === 'kitchen' ? (K.layout === 'L' ? 0.42 : 0.3) : S.kind === 'bedroom' ? 0.5 : 0.68; cam.el = S.kind === 'bedroom' ? 0.28 : 0.2; roomX = roomY = 0; roomScale = 1; $('scale').value = 100; $('so').textContent = '100%'; build(); });
   $('photo').addEventListener('change', function (e) {
     var f = e.target.files && e.target.files[0]; if (!f) return; var r = new FileReader();
     r.onload = function () {

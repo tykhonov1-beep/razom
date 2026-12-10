@@ -35,3 +35,8 @@ document.querySelectorAll('[data-count]').forEach(function(el){var to=+el.datase
 
 /* карусель */
 (function(){try{document.querySelectorAll('.car').forEach(function(c){var t=c.querySelector('.ct');var step=function(){return Math.max(240,t.clientWidth*0.8)};c.querySelector('.p').onclick=function(){t.scrollBy({left:-step(),behavior:'smooth'})};c.querySelector('.n').onclick=function(){t.scrollBy({left:step(),behavior:'smooth'})}})}catch(e){}})();
+
+/* home gallery arrows */
+(function(){var g=document.getElementById('gal');if(!g)return;var w=g.parentNode;
+w.querySelectorAll('.gb').forEach(function(b){b.addEventListener('click',function(){g.scrollBy({left:(b.classList.contains('l')?-1:1)*340,behavior:'smooth'});});});
+document.querySelectorAll('.chips button').forEach(function(b){b.addEventListener('click',function(){g.scrollTo({left:0});});});})();

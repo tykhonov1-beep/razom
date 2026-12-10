@@ -171,3 +171,12 @@ body{padding-bottom:84px}
 .hero .hs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .hs div b{font-size:1.25rem}.hs div span{font-size:.75rem}
 }
+
+/* v8 home gallery as compact strip */
+#gal{columns:auto;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 0 12px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+#gal a{flex:0 0 auto;width:330px;height:240px;margin:0;scroll-snap-align:start}
+#gal a img{width:100%;height:100%;object-fit:cover}
+#gal a:after{opacity:1;padding:30px 14px 10px}
+.galw{position:relative}.galw .gb{all:unset;cursor:pointer;position:absolute;top:110px;z-index:3;width:44px;height:44px;border-radius:50%;background:var(--ac);color:#111;font-size:22px;font-weight:700;text-align:center;line-height:44px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.galw .gb.l{left:-14px}.galw .gb.r{right:-14px}
+@media(max-width:700px){#gal a{width:72vw;height:220px}.galw .gb{display:none}}
