@@ -62,7 +62,7 @@ function simulate(data, name, from, to, now = Date.now(), risk = RISK) {
     const e = equity(); peak = Math.max(peak, e); dd = Math.max(dd, 1 - e / peak); curve.push([t, e]);
   }
   const e = equity(), wins = trades.filter(x => x.pnl > 0).length;
-  return { name, title: S.title, equity: e, ret: e / START_CASH - 1, maxDD: dd, trades, months: monthly(curve),
+  return { name, title: S.title, equity: e, ret: e / START_CASH - 1, maxDD: dd, trades, months: monthly(curve), curve,
     winRate: trades.length ? wins / trades.length : null, candlesClosed: times.filter(t => t + H4 <= now).length,
     open: Object.entries(pos).map(([p, x]) => ({ pair: p, in: x.t, entry: x.entry, stop: x.stop, cost: x.cost, price: last[p], pnl: x.qty * last[p] * (1 - FEE) - x.cost })) };
 }
@@ -92,7 +92,7 @@ function rotate(data, { look, k, trend }, from, to) {
     const e = equity(); peak = Math.max(peak, e); dd = Math.max(dd, 1 - e / peak); curve.push([t, e]);
   }
   const e = equity();
-  return { equity: e, ret: e / START_CASH - 1, maxDD: dd, trades, months: monthly(curve), winRate: trades.length ? trades.filter(x => x.pnl > 0).length / trades.length : null,
+  return { equity: e, ret: e / START_CASH - 1, maxDD: dd, trades, months: monthly(curve), curve, winRate: trades.length ? trades.filter(x => x.pnl > 0).length / trades.length : null,
     open: Object.entries(pos).map(([p, x]) => ({ pair: p, in: x.t, entry: x.entry, stop: null, cost: x.cost, price: last[p], pnl: x.qty * last[p] * (1 - FEE) - x.cost })) };
 }
 function hold(data, from, to) {
