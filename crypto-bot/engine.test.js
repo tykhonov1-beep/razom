@@ -15,3 +15,8 @@ test('rotation: accounting and no look-ahead', () => {
   const cut = Object.fromEntries(Object.entries(DD).map(([k, v]) => [k, v.slice(0, 1000)])), a = rotate(cut, o, 0, Infinity).trades;
   A.deepStrictEqual(a, r.trades.slice(0, a.length));
 });
+const MD = require('./models');
+test('daily models: no look-ahead, no leverage', () => {
+  const d = { BTCUSDT: DD.BTCUSDT, ETHUSDT: DD.C1 }, cut = { BTCUSDT: d.BTCUSDT.slice(0, 1000), ETHUSDT: d.ETHUSDT.slice(0, 1000) };
+  for (const m of [MD.volTrend(0.3), MD.pairs(60, 2)]) { const a = MD.portfolio(cut, m, 0, Infinity), b = MD.portfolio(d, m, 0, Infinity); A.ok(a.trades.length > 3); A.deepStrictEqual(a.trades, b.trades.slice(0, a.trades.length)); A.ok(b.trades.every(x => Math.abs(x.weight) <= 1)); }
+});
