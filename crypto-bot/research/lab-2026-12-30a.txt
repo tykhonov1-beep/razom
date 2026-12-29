@@ -1,0 +1,52 @@
+RES ARB {"at":1798582362634,"size":1000,"exchanges":["WhiteBIT","MEXC","Bybit","KuCoin","OKX","Binance","Gate"],"errors":[],"compared":1015,"positive":38,"overDollar":22,"best":[{"coin":"ONE","buy":"Gate","sell":"Binance","ask":0.0008566,"bid":0.000883,"gross":0.030819519028718156,"use":665.5706097999999,"depth":665.5706097999999,"fees":1.9967118294,"network":0.34264,"chain":"ERC20","profit":18.173214244286648,"odd":false},{"coin":"LUNC","buy":"WhiteBIT","sell":"Gate","ask":0.00003483,"bid":0.00003534,"gross":0.014642549526270532,"use":1000,"depth":null,"fees":3,"network":0.27864,"chain":"LUNC","profit":11.363909526270533,"odd":false},{"coin":"ONE","buy":"Gate","sell":"OKX","ask":0.0008566,"bid":0.000885,"gross":0.033154331076348464,"use":206.249999999445,"depth":206.249999999445,"fees":0.618749999998335,"network":0.34264,"chain":"ERC20","profit":5.876690784480135,"odd":false},{"coin":"SPYON","buy":"Gate","sell":"MEXC","ask":736.91,"bid":743.54,"gross":0.008997028130979245,"use":1000,"depth":48178.41784,"fees":3,"network":1.105365,"chain":"SOL","profit":4.8916631309792455,"odd":false},{"coin":"LTC","buy":"KuCoin","sell":"OKX","ask":39.53,"bid":39.76,"gross":0.005818365798127889,"use":1000,"depth":1004.56693568,"fees":2,"network":0.07906,"chain":"LTC","profit":3.739305798127889,"odd":false},{"coin":"LTC","buy":"KuCoin","sell":"Binance","ask":39.53,"bid":39.76,"gross":0.005818365798127889,"use":1000,"depth":1446.71894,"fees":2,"network":0.07906,"chain":"LTC","profit":3.739305798127889,"odd":false},{"coin":"LUMIA","buy":"Binance","sell":"Gate","ask":0.0315,"bid":0.03171,"gross":0.006666666666666821,"use":1000,"depth":1111.83975,"fees":3,"network":0.24964065,"chain":"Lumia","profit":3.4170260166668207,"odd":false},{"coin":"LTC","buy":"KuCoin","sell":"MEXC","ask":39.53,"bid":39.74,"gross":0.005312420946116836,"use":1000,"depth":1446.71894,"fees":2,"network":0.07906,"chain":"LTC","profit":3.2333609461168358,"odd":false},{"coin":"LTC","buy":"KuCoin","sell":"Bybit","ask":39.53,"bid":39.74,"gross":0.005312420946116836,"use":1000,"depth":1446.71894,"fees":2,"network":0.07906,"chain":"LTC","profit":3.2333609461168358,"odd":false},{"coin":"AURORA","buy":"Gate","sell":"WhiteBIT","ask":0.02286,"bid":0.023,"gross":0.006124234470691325,"use":1000,"depth":null,"fees":3,"network":0.32004,"chain":"AURORA","profit":2.8041944706913253,"odd":false},{"coin":"LTC","buy":"KuCoin","sell":"WhiteBIT","ask":39.53,"bid":39.72,"gross":0.004806476094105783,"use":1000,"depth":1446.71894,"fees":2,"network":0.07906,"chain":"LTC","profit":2.7274160941057826,"odd":false},{"coin":"MSFTON","buy":"Gate","sell":"MEXC","ask":461.71,"bid":464.89,"gross":0.0068874401680709685,"use":1000,"depth":6559.5979,"fees":3,"network":1.38513,"chain":"SOL","profit":2.5023101680709683,"odd":false}],"uah":[{"ex":"WhiteBIT","buy":47.45,"sell":47.39,"fee":0.001}],"suspicious":105}
+RES VOL 0.2 train {"ret":80.7,"dd":16.8,"n":112,"best":17.3,"worst":-6.3,"m50":0,"months":48}
+RES VOL 0.2 test {"ret":-5.8,"dd":16.6,"n":78,"best":7.5,"worst":-6.6,"m50":0,"months":24}
+RES VOL 0.3 train {"ret":177.5,"dd":19.7,"n":163,"best":32.7,"worst":-7,"m50":0,"months":48}
+RES VOL 0.3 test {"ret":-8.9,"dd":24.1,"n":119,"best":11.4,"worst":-8.8,"m50":0,"months":24}
+RES VOL 0.4 train {"ret":194.7,"dd":31.6,"n":262,"best":39.1,"worst":-9.6,"m50":0,"months":48}
+RES VOL 0.4 test {"ret":-1.4,"dd":26.3,"n":154,"best":16.4,"worst":-9.1,"m50":0,"months":24}
+RES VOL 0.6 train {"ret":273.7,"dd":42.5,"n":328,"best":43.9,"worst":-14.2,"m50":0,"months":48}
+RES VOL 0.6 test {"ret":-0.3,"dd":30.2,"n":183,"best":23.3,"worst":-10,"m50":0,"months":24}
+RES PAIR 30 1.5 train {"ret":-43.5,"dd":60.5,"n":251,"best":9.3,"worst":-18.2,"m50":0,"months":48}
+RES PAIR 30 1.5 test {"ret":-35.8,"dd":39.9,"n":114,"best":5.6,"worst":-12.5,"m50":0,"months":24}
+RES PAIR 30 2 train {"ret":-31,"dd":43.3,"n":188,"best":7.2,"worst":-17.9,"m50":0,"months":48}
+RES PAIR 30 2 test {"ret":-34.3,"dd":38.8,"n":97,"best":5.6,"worst":-12.5,"m50":0,"months":24}
+RES PAIR 60 1.5 train {"ret":-23.8,"dd":42.6,"n":165,"best":6.4,"worst":-23.9,"m50":0,"months":48}
+RES PAIR 60 1.5 test {"ret":-40.9,"dd":43.3,"n":67,"best":9.1,"worst":-12.5,"m50":0,"months":24}
+RES PAIR 60 2 train {"ret":-11.1,"dd":34.5,"n":133,"best":7.3,"worst":-23.9,"m50":0,"months":48}
+RES PAIR 60 2 test {"ret":-32.7,"dd":34.9,"n":58,"best":11,"worst":-12,"m50":0,"months":24}
+RES PAIR 90 1.5 train {"ret":15.2,"dd":33.5,"n":149,"best":11.2,"worst":-24.8,"m50":0,"months":48}
+RES PAIR 90 1.5 test {"ret":-27.6,"dd":35,"n":54,"best":8.3,"worst":-12,"m50":0,"months":24}
+RES PAIR 90 2 train {"ret":19.6,"dd":30.2,"n":106,"best":11.4,"worst":-24.6,"m50":0,"months":48}
+RES PAIR 90 2 test {"ret":-20.4,"dd":30.4,"n":47,"best":7.8,"worst":-11.6,"m50":0,"months":24}
+RES FNG {"n":3250,"last":{"value":"12","value_classification":"Extreme Fear","timestamp":"1798502400","time_until_update":"6436"}}
+RES FEAR 20 60 train {"ret":-29.2,"dd":63.7,"n":10,"best":37.9,"worst":-37.4,"m50":0,"months":48}
+RES FEAR 20 60 test {"ret":-40.2,"dd":54,"n":7,"best":16,"worst":-20.5,"m50":0,"months":24}
+RES FEAR 20 75 train {"ret":41.7,"dd":69.1,"n":8,"best":40,"worst":-37.4,"m50":0,"months":48}
+RES FEAR 20 75 test {"ret":-24,"dd":49.3,"n":5,"best":25,"worst":-20.5,"m50":0,"months":24}
+RES FEAR 30 60 train {"ret":-30.5,"dd":70.1,"n":16,"best":37.9,"worst":-37.4,"m50":0,"months":48}
+RES FEAR 30 60 test {"ret":-48.8,"dd":62.6,"n":9,"best":16,"worst":-23.2,"m50":0,"months":24}
+RES FEAR 30 75 train {"ret":-7.3,"dd":73.9,"n":8,"best":40,"worst":-37.4,"m50":0,"months":48}
+RES FEAR 30 75 test {"ret":-40.2,"dd":61.7,"n":5,"best":25,"worst":-23.2,"m50":0,"months":24}
+RES GREED 50 40 train {"ret":259.8,"dd":42.3,"n":41,"best":43.6,"worst":-18.6,"m50":0,"months":48}
+RES GREED 50 40 test {"ret":-6.5,"dd":28.3,"n":18,"best":11.1,"worst":-13.6,"m50":0,"months":24}
+RES GREED 60 45 train {"ret":153.4,"dd":51.3,"n":31,"best":43.6,"worst":-14.9,"m50":0,"months":48}
+RES GREED 60 45 test {"ret":7.6,"dd":23.1,"n":16,"best":11.1,"worst":-8.5,"m50":0,"months":24}
+RES FUND BTCUSDT {"src":"binance","n":6660,"first":"2020-12-01T00:00:00.000Z"}
+RES CARRY BTCUSDT -9 -99 train {"ret":31.2,"dd":0.2,"n":1,"best":3.7,"worst":-0.1,"m50":0,"months":48,"share":1,"avgNow":0.0967,"on":true}
+RES CARRY BTCUSDT -9 -99 test {"ret":4.2,"dd":0.2,"n":1,"best":0.4,"worst":-0.1,"m50":0,"months":24,"share":1,"avgNow":0.0672,"on":true}
+RES CARRY BTCUSDT 0.05 0 train {"ret":26.3,"dd":0.9,"n":12,"best":3.7,"worst":-0.4,"m50":0,"months":48,"share":0.82,"avgNow":0.0967,"on":true}
+RES CARRY BTCUSDT 0.05 0 test {"ret":2.9,"dd":0.5,"n":5,"best":0.4,"worst":-0.2,"m50":0,"months":24,"share":0.79,"avgNow":0.0672,"on":true}
+RES CARRY BTCUSDT 0.1 0 train {"ret":25.5,"dd":0.7,"n":8,"best":3.7,"worst":-0.2,"m50":0,"months":48,"share":0.66,"avgNow":0.0967,"on":true}
+RES CARRY BTCUSDT 0.1 0 test {"ret":1.1,"dd":0.3,"n":3,"best":0.3,"worst":0,"m50":0,"months":24,"share":0.35,"avgNow":0.0672,"on":true}
+RES CARRY BTCUSDT 0.1 0.05 train {"ret":21.7,"dd":1,"n":12,"best":3.7,"worst":-0.3,"m50":0,"months":48,"share":0.49,"avgNow":0.0967,"on":true}
+RES CARRY BTCUSDT 0.1 0.05 test {"ret":0.2,"dd":0.4,"n":3,"best":0.3,"worst":-0.2,"m50":0,"months":24,"share":0.15,"avgNow":0.0672,"on":false}
+RES FUND ETHUSDT {"src":"binance","n":6660,"first":"2020-12-01T00:00:00.000Z"}
+RES CARRY ETHUSDT -9 -99 train {"ret":34.5,"dd":0.9,"n":1,"best":4.4,"worst":-0.8,"m50":0,"months":48,"share":1,"avgNow":0.0853,"on":true}
+RES CARRY ETHUSDT -9 -99 test {"ret":3.5,"dd":0.3,"n":1,"best":0.4,"worst":-0.2,"m50":0,"months":24,"share":1,"avgNow":0.0492,"on":true}
+RES CARRY ETHUSDT 0.05 0 train {"ret":30.2,"dd":1.5,"n":13,"best":4.4,"worst":-0.4,"m50":0,"months":48,"share":0.81,"avgNow":0.0853,"on":true}
+RES CARRY ETHUSDT 0.05 0 test {"ret":1.2,"dd":0.7,"n":8,"best":0.4,"worst":-0.3,"m50":0,"months":24,"share":0.74,"avgNow":0.0492,"on":true}
+RES CARRY ETHUSDT 0.1 0 train {"ret":30.3,"dd":0.4,"n":7,"best":4.4,"worst":-0.1,"m50":0,"months":48,"share":0.65,"avgNow":0.0853,"on":true}
+RES CARRY ETHUSDT 0.1 0 test {"ret":0.3,"dd":0.3,"n":3,"best":0.3,"worst":-0.2,"m50":0,"months":24,"share":0.21,"avgNow":0.0492,"on":false}
+RES CARRY ETHUSDT 0.1 0.05 train {"ret":26.2,"dd":1,"n":12,"best":4.4,"worst":-0.3,"m50":0,"months":48,"share":0.51,"avgNow":0.0853,"on":true}
+RES CARRY ETHUSDT 0.1 0.05 test {"ret":-0.5,"dd":0.7,"n":4,"best":0.2,"worst":-0.3,"m50":0,"months":24,"share":0.09,"avgNow":0.0492,"on":false}

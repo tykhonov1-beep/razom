@@ -1,23 +1,17 @@
-const { klines } = require('../market'), M = require('../models'), { scan } = require('../arb');
-const A = Date.UTC(2021, 0, 1), B = Date.UTC(2025, 0, 1), C = Date.UTC(2026, 11, 29);
-const months = r => { const m = new Map(); for (const [t, e] of r.curve) m.set(new Date(t).toISOString().slice(0, 7), e); let p = 1000; return [...m.values()].map(e => { const x = e / p - 1; p = e; return x; }); };
-const s = r => { const m = months(r); return { ret: +(100 * r.ret).toFixed(1), dd: +(100 * r.maxDD).toFixed(1), n: r.trades.length, best: +(100 * Math.max(...m)).toFixed(1), worst: +(100 * Math.min(...m)).toFixed(1), m50: m.filter(x => x >= .5).length, months: m.length, ...(r.share !== undefined ? { share: +r.share.toFixed(2), avgNow: +r.avg.toFixed(4), on: r.on } : {}) }; };
+const { get, pool } = require('../market');
+const STABLE = /^(USDC|FDUSD|TUSD|USDP|DAI|BUSD|USD1|USDE|USDS|XUSD|BFUSD|RLUSD|PYUSD|USDD|U|EUR|EURI|AEUR|GBP|PAXG|XAUT|WBTC|WBETH|BNSOL)USDT$|(UP|DOWN|BULL|BEAR)USDT$/;
 module.exports = async out => {
-  out('ARB', await scan(1000));
-  const d = {}; for (const p of ['BTCUSDT', 'ETHUSDT']) d[p] = await klines(p, '1d', Date.UTC(2020, 0, 1));
-  const both = (k, f) => { out(k + ' train', s(f(A, B))); out(k + ' test', s(f(B, C))); };
-  for (const v of [.2, .3, .4, .6]) both('VOL ' + v, (a, b) => M.portfolio(d, M.volTrend(v), a, b));
-  for (const n of [30, 60, 90]) for (const z of [1.5, 2]) both(`PAIR ${n} ${z}`, (a, b) => M.portfolio(d, M.pairs(n, z), a, b));
-  try {
-    const g = (await (await fetch('https://api.alternative.me/fng/?limit=0')).json()).data, mood = new Map(g.map(x => [x.timestamp * 1000, +x.value])); out('FNG', { n: g.length, last: g[0] });
-    for (const [b, x] of [[20, 60], [20, 75], [30, 60], [30, 75]]) both(`FEAR ${b} ${x}`, (p, q) => M.portfolio({ BTCUSDT: d.BTCUSDT }, M.crowd(mood, b, x), p, q));
-    for (const [b, x] of [[50, 40], [60, 45]]) both(`GREED ${b} ${x}`, (p, q) => M.portfolio({ BTCUSDT: d.BTCUSDT }, M.crowd(mood, b, x, true), p, q));
-  } catch (e) { out('FNG ERR', e.message); }
-  for (const sym of ['BTCUSDT', 'ETHUSDT']) {
-    let f = [], src;
-    try { let t = Date.UTC(2020, 11, 1); for (;;) { const r = await fetch(`https://fapi.binance.com/fapi/v1/fundingRate?symbol=${sym}&startTime=${t}&limit=1000`); if (!r.ok) throw new Error('fapi ' + r.status); const a = await r.json(); f.push(...a.map(x => ({ t: x.fundingTime, r: +x.fundingRate }))); if (a.length < 1000) break; t = a[a.length - 1].fundingTime + 1; } src = 'binance'; }
-    catch (e) { out('FUND ERR ' + sym, e.message); f = []; let end = Date.now(); for (;;) { const a = (await (await fetch(`https://api.bybit.com/v5/market/funding/history?category=linear&symbol=${sym}&endTime=${end}&limit=200`)).json()).result.list; f.push(...a.map(x => ({ t: +x.fundingRateTimestamp, r: +x.fundingRate }))); if (a.length < 200 || +a[a.length - 1].fundingRateTimestamp < Date.UTC(2020, 11, 1)) break; end = +a[a.length - 1].fundingRateTimestamp - 1; } f.sort((x, y) => x.t - y.t); src = 'bybit'; }
-    out('FUND ' + sym, { src, n: f.length, first: new Date(f[0].t).toISOString() });
-    for (const [a, b] of [[-9, -99], [.05, 0], [.1, 0], [.1, .05]]) both(`CARRY ${sym} ${a} ${b}`, (p, q) => M.carry(f, a, b, p, q));
-  }
+  const syms = (await get('/api/v3/exchangeInfo?permissions=SPOT')).symbols.filter(x => x.quoteAsset === 'USDT').map(x => x.symbol);
+  const from = Date.UTC(2024, 0, 1), rows = [];
+  await pool(syms, 6, async s => { const k = await get(`/api/v3/klines?symbol=${s}&interval=1d&startTime=0&limit=62`); if (k.length) rows.push({ s, t: k[0][0], k: k.map(x => ({ o: +x[1], h: +x[2], c: +x[4] })) }); });
+  rows.sort((a, b) => a.t - b.t);
+  const n = rows.filter(r => r.t >= from && !STABLE.test(r.s));
+  out('COUNT', { all: syms.length, got: rows.length, since2024: n.length });
+  for (const [name, a, b] of [['2024', from, Date.UTC(2025, 0, 1)], ['2025', Date.UTC(2025, 0, 1), Date.UTC(2026, 0, 1)], ['2026', Date.UTC(2026, 0, 1), Infinity], ['ALL', from, Infinity]])
+    for (const d of [1, 3, 7, 30, 60]) { // buy at the open of day 2, sell at the close d days later, 0.3% costs
+      const v = n.filter(r => r.t >= a && r.t < b && r.k.length > d + 1).map(r => 100 * r.k[d].c / r.k[1].o * 0.997).sort((x, y) => x - y); if (!v.length) continue;
+      out(`NEW ${name} ${d}`, { n: v.length, median: +v[v.length >> 1].toFixed(1), mean: +(v.reduce((x, y) => x + y, 0) / v.length).toFixed(1), up: +(v.filter(x => x > 100).length / v.length).toFixed(2), x3: v.filter(x => x >= 300).length, half: +(v.filter(x => x <= 50).length / v.length).toFixed(2), max: +v[v.length - 1].toFixed(0) });
+    }
+  out('RECENT', rows.filter(r => r.t > Date.now() - 75 * 864e5).map(r => [r.s, r.t]));
+  for (let i = 0; i < syms.length; i += 150) out('SYMS', syms.slice(i, i + 150).map(s => s.slice(0, -4)).join(' '));
 };
