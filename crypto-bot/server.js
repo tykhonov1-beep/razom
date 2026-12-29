@@ -18,7 +18,7 @@ async function load(p) {
       if (a.length && a[a.length - 1].t === x.t) a[a.length - 1] = x; else a.push(x);
     }
     if (rows.length < 1000) return;
-    from = rows[rows.length - 1].t + 1;
+    from = rows[rows.length - 1][0] + 1;
   }
 }
 async function refresh() {
