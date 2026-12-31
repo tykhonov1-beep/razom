@@ -1,0 +1,12 @@
+RES DATA BTCUSDT {"n":3287,"gaps":0,"first":"2018-01-01","last":"2026-12-31"}
+RES DATA ETHUSDT {"n":3287,"gaps":0,"first":"2018-01-01","last":"2026-12-31"}
+RES ENS BTC 0.25 train {"ret":74.1,"dd":20.2,"rebalances":433,"traded":34348,"costs":52,"best":18.3,"worst":-6.4,"months":48,"up":22}
+RES ENS BTC 0.4 train {"ret":122.7,"dd":30.8,"rebalances":440,"traded":59661,"costs":89,"best":30.2,"worst":-10.2,"months":48,"up":22}
+RES ENS BTC+ETH 0.25 train {"ret":75.8,"dd":14.5,"rebalances":578,"traded":29561,"costs":44,"best":17.8,"worst":-5.5,"months":48,"up":23}
+RES ENS BTC+ETH 0.4 train {"ret":120.8,"dd":23.5,"rebalances":791,"traded":60311,"costs":90,"best":29.3,"worst":-8.8,"months":48,"up":24}
+RES CHOSEN {"set":"BTC+ETH","target":0.25}
+RES CHOSEN test {"ret":-3.6,"dd":15,"rebalances":350,"traded":14105,"costs":21,"best":6.3,"worst":-3.3,"months":24,"up":7}
+RES CHOSEN by year {"y2025":-0.5,"y2026":-3.1}
+RES CHOSEN closed breakout trades in test {"n":287,"up":84}
+RES REF just holding train {"BTCUSDT":223.5,"ETHUSDT":353.2}
+RES REF just holding test {"BTCUSDT":-46.6,"ETHUSDT":-52.2}
