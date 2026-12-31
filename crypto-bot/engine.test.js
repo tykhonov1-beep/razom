@@ -20,3 +20,11 @@ test('daily models: no look-ahead, no leverage', () => {
   const d = { BTCUSDT: DD.BTCUSDT, ETHUSDT: DD.C1 }, cut = { BTCUSDT: d.BTCUSDT.slice(0, 1000), ETHUSDT: d.ETHUSDT.slice(0, 1000) };
   for (const m of [MD.volTrend(0.3), MD.pairs(60, 2)]) { const a = MD.portfolio(cut, m, 0, Infinity), b = MD.portfolio(d, m, 0, Infinity); A.ok(a.trades.length > 3); A.deepStrictEqual(a.trades, b.trades.slice(0, a.trades.length)); A.ok(b.trades.every(x => Math.abs(x.weight) <= 1)); }
 });
+test('donchian: enters on a new high, leaves on a close under the ratcheting mid-channel stop', () => {
+  const { pos, closed } = MD.donchian([10, 9, 8, 11, 12, 13, 12, 11, 10, 14], 3);
+  A.deepStrictEqual(pos, [0, 0, 0, 1, 1, 1, 1, 0, 0, 1]); A.deepStrictEqual(closed, [[3, 7]]);
+});
+test('ensemble: no look-ahead, no leverage, no shorts', () => {
+  const d = { BTCUSDT: DD.BTCUSDT, ETHUSDT: DD.C1 }, cut = { BTCUSDT: d.BTCUSDT.slice(0, 1000), ETHUSDT: d.ETHUSDT.slice(0, 1000) }, m = MD.ensemble(0.4);
+  const a = MD.portfolio(cut, m, 400 * 864e5, Infinity, .02), b = MD.portfolio(d, m, 400 * 864e5, Infinity, .02); A.ok(a.trades.length > 3); A.deepStrictEqual(a.trades, b.trades.slice(0, a.trades.length)); A.ok(b.trades.every(x => x.weight >= 0 && x.weight <= .5));
+});

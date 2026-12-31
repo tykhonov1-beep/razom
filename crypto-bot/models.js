@@ -31,6 +31,31 @@ const volTrend = target => (c, T) => {
     const up = E[p].filter(e => cl[p][i] > e[i]).length / 3, r = []; for (let j = i - 29; j <= i; j++) r.push(cl[p][j] / cl[p][j - 1] - 1);
     w[p] = up * Math.min(1, target / (std(r) * Math.sqrt(365))) / P.length; } return w; };
 };
+// Donchian ensemble after Zarattini, Pagani, Barbon "Catching Crypto Trends" (2025): nine breakout lengths on closes, each with a
+// ratcheting mid-channel stop, averaged and sized by 90-day volatility. Here spot only, so never above 100% (the paper allows 200%).
+const NS = [5, 10, 20, 30, 60, 90, 150, 250, 360];
+function donchian(cl, n) { // 1/0 position after each close, plus closed trades [entry index, exit index]
+  let on = false, stop = 0, at = 0; const pos = [], closed = [];
+  for (let i = 0; i < cl.length; i++) {
+    if (i < n - 1) { pos.push(0); continue; }
+    let up = -Infinity, dn = Infinity; for (let j = i - n + 1; j <= i; j++) { up = Math.max(up, cl[j]); dn = Math.min(dn, cl[j]); }
+    if (on && cl[i] <= stop) { on = false; closed.push([at, i]); } // stop was set from earlier closes
+    else if (!on && cl[i] === up && up > dn) { on = true; at = i; stop = 0; }
+    if (on) stop = Math.max(stop, (up + dn) / 2);
+    pos.push(on ? 1 : 0);
+  }
+  return { pos, closed };
+}
+const ensemble = target => c => {
+  const P = Object.keys(c), X = {}; for (const p of P) { const cl = c[p].map(x => x.c), m = NS.map(n => donchian(cl, n).pos); X[p] = { cl, up: cl.map((_, i) => m.reduce((s, a) => s + a[i], 0) / NS.length) }; }
+  const last = {};
+  return i => { const w = {}; for (const p of P) { if (i < 90) { w[p] = 0; continue; }
+    const { cl, up } = X[p], r = []; for (let j = i - 89; j <= i; j++) r.push(cl[j] / cl[j - 1] - 1);
+    const size = Math.min(1, target / (std(r) * Math.sqrt(365))), old = last[p];
+    // A change of volatility alone is followed only when it moves the size by more than 20%, as in the paper.
+    if (!old || Math.abs(size / old.size - 1) > 0.2 || old.up !== up[i]) last[p] = { size, up: up[i] };
+    w[p] = last[p].up * last[p].size / P.length; } return w; };
+};
 // Pair trade: when ETH/BTC stretches too far from its average, bet on it returning.
 const pairs = (n, zin) => c => {
   const r = c.ETHUSDT.map((x, i) => Math.log(x.c / c.BTCUSDT[i].c)); let s = 0;
@@ -54,4 +79,4 @@ function carry(fund, enter, exit, from, to, k = 21) {
   }
   return { equity: e, ret: e / START_CASH - 1, maxDD: dd, trades: { length: n }, curve, on, avg: last, share: inT / tot };
 }
-module.exports = { portfolio, volTrend, pairs, crowd, carry, std };
+module.exports = { portfolio, volTrend, ensemble, donchian, NS, pairs, crowd, carry, std };
