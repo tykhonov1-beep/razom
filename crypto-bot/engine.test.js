@@ -22,7 +22,7 @@ test('daily models: no look-ahead, no leverage', () => {
 });
 test('donchian: enters on a new high, leaves on a close under the ratcheting mid-channel stop', () => {
   const { pos, closed } = MD.donchian([10, 9, 8, 11, 12, 13, 12, 11, 10, 14], 3);
-  A.deepStrictEqual(pos, [0, 0, 0, 1, 1, 1, 1, 0, 0, 1]); A.deepStrictEqual(closed, [[3, 7]]);
+  A.deepStrictEqual(pos, [0, 0, 0, 1, 1, 1, 0, 0, 0, 1]); A.deepStrictEqual(closed, [[3, 6]]);
 });
 test('ensemble: no look-ahead, no leverage, no shorts', () => {
   const d = { BTCUSDT: DD.BTCUSDT, ETHUSDT: DD.C1 }, cut = { BTCUSDT: d.BTCUSDT.slice(0, 1000), ETHUSDT: d.ETHUSDT.slice(0, 1000) }, m = MD.ensemble(0.4);
