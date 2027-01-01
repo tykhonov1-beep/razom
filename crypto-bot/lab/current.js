@@ -26,4 +26,8 @@ module.exports = async out => {
   if (!best) return out('CHOSEN', null);
   out('CHOSEN', best.o); const r = crossFunding(d, best.o, B, C); out('CHOSEN test', s(r));
   const cut = r.curve.filter(x => x[0] < Y).pop()[1]; out('CHOSEN by year', { y2025: pc(cut / 1000 - 1), y2026: pc(r.equity / cut - 1) });
+  // Where the profit came from: same variant, no new parameters. price = result without funding and trading costs.
+  for (const [k, x] of [['train', crossFunding(d, best.o, A, B)], ['test', r]]) { const g = {}; for (const y of x.trades) { const z = g[y.why] ||= { n: 0, pnl: 0, funding: 0 }; z.n++; z.pnl += y.pnl; z.funding += y.funding; }
+    for (const z of Object.values(g)) { z.pnl = Math.round(z.pnl); z.funding = Math.round(z.funding); } out('SPLIT ' + k, { funding: Math.round(x.income), costs: Math.round(x.costs), price: Math.round(x.equity - 1000 - x.income + x.costs), byExit: g });
+    out('EXTREMES ' + k, [...x.trades].sort((a, b) => Math.abs(b.pnl) - Math.abs(a.pnl)).slice(0, 6).map(y => [y.pair, day(y.in), day(y.out), Math.round(y.pnl), Math.round(y.funding), y.why])); }
 };
