@@ -1,0 +1,13 @@
+const test = require('node:test'), A = require('node:assert'), { crossFunding } = require('./crossfund');
+const D = 864e5, O = { look: 5, k: 2, enter: .05 };
+function mk(n, seed, end = n) { let s = seed, p = 100; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, d = { A: { perp: [], fund: [] }, B: { perp: [], fund: [] } };
+  for (let i = 0; i < n; i++) { const q = p * (1 + (rnd() - .495) * .08); for (const e of ['A', 'B']) { const b = 1 + (rnd() - .5) * .002; if (i < end) { d[e].perp.push({ t: i * D, o: p * b, h: Math.max(p, q) * 1.01 * b, l: Math.min(p, q) * .99 * b, c: q * b }); for (let j = 1; j <= 3; j++) d[e].fund.push({ t: i * D + j * 8 * 36e5 + 5, r: (rnd() - .5) * .001 }); } } p = q; } return d; }
+const F = { X: mk(900, 7), Y: mk(900, 99), Z: mk(900, 1234, 600) }, sum = a => a.reduce((x, y) => x + y.pnl, 0);
+test('crossfund accounting', () => { const r = crossFunding(F, O, 0, Infinity); A.ok(r.trades.length > 10); A.ok(Math.abs(1000 + sum(r.trades) + sum(r.open) - r.equity) < 1e-6); });
+test('crossfund has no look-ahead', () => { const cut = Object.fromEntries(Object.entries(F).map(([p, d]) => [p, Object.fromEntries(['A', 'B'].map(e => [e, { perp: d[e].perp.slice(0, 500), fund: d[e].fund.filter(x => x.t < 500 * D + 6e4) }]))])); A.deepStrictEqual(crossFunding(cut, O, 0, Infinity).curve, crossFunding(F, O, 0, Infinity).curve.slice(0, 500)); });
+const flat = (px, ra, rb, n = 20) => { const s = r => ({ perp: Array.from({ length: n }, (_, i) => ({ t: i * D, o: px(i), h: px(i), l: px(i), c: px(i) })), fund: Array.from({ length: n }, (_, i) => ({ t: i * D + 8 * 36e5, r })) }); return { A: s(ra), B: s(rb) }; };
+test('crossfund: shorts the richer exchange and earns only the difference', () => { for (const [a, b] of [[.002, .001], [.001, .002]]) { const r = crossFunding({ X: flat(() => 100, a, b) }, { look: 5, k: 1, enter: .05 }, 0, Infinity);
+  A.ok(Math.abs(r.costs - 3) < 1e-6); A.ok(Math.abs(r.income - 15) < 1e-6); A.ok(Math.abs(r.equity - 1012) < 1e-6); } });
+test('crossfund: no trade when rates are equal', () => A.strictEqual(crossFunding({ X: flat(() => 100, .002, .002) }, { look: 5, k: 1, enter: 0 }, 0, Infinity).open.length, 0));
+test('crossfund: a steady rise moves margin instead of liquidating, a squeeze liquidates', () => { const r = crossFunding({ X: flat(i => 100 * 1.1 ** i, .002, .001) }, { look: 5, k: 1, enter: 0 }, 0, Infinity); A.strictEqual(r.liq, 0); A.ok(r.moves > 0);
+  const d = flat(() => 100, .002, .001); d.A.perp[10].h = 200; const q = crossFunding({ X: d }, { look: 5, k: 1, enter: 0 }, 0, Infinity); A.strictEqual(q.liq, 1); A.ok(q.equity < 520); });
