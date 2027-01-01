@@ -1,0 +1,17 @@
+DATA: 18 монет, дневные цены и ставки Binance и Bybit с 2020-11-01 (на Bybit часть монет появилась в 2021), пропусков дней в ценах нет, EOS снята 2025-05-21
+RES COINS 18
+RES CROSS 7 3 0.05 train {"ret":39.7,"dd":12.3,"n":166,"won":39,"open":3,"liq":8,"moves":85,"funding":537,"costs":462,"share":0.99,"medianDays":15,"best":29.7,"worst":-3,"months":48,"up":26,"top":[318,90],"bottom":[-20,-71]}
+RES CROSS 7 3 0.1 train {"ret":54.4,"dd":9.4,"n":110,"won":36,"open":1,"liq":7,"moves":71,"funding":538,"costs":334,"share":0.84,"medianDays":22,"best":27,"worst":-2.3,"months":48,"up":29,"top":[328,96],"bottom":[-22,-53]}
+RES CROSS 7 5 0.05 train {"ret":3.6,"dd":24.3,"n":272,"won":53,"open":5,"liq":13,"moves":123,"funding":444,"costs":442,"share":0.95,"medianDays":15,"best":17.6,"worst":-14.7,"months":48,"up":20,"top":[160,57],"bottom":[-44,-56]}
+RES CROSS 7 5 0.1 train {"ret":10,"dd":22,"n":184,"won":49,"open":1,"liq":12,"moves":97,"funding":421,"costs":316,"share":0.74,"medianDays":18,"best":16,"worst":-16.1,"months":48,"up":20,"top":[153,57],"bottom":[-43,-56]}
+RES CROSS 30 3 0.05 train {"ret":29.5,"dd":11.5,"n":36,"won":15,"open":3,"liq":8,"moves":73,"funding":404,"costs":164,"share":0.97,"medianDays":52,"best":11.9,"worst":-3.8,"months":48,"up":37,"top":[146,85],"bottom":[-45,-94]}
+RES CROSS 30 3 0.1 train {"ret":28.4,"dd":10.4,"n":22,"won":13,"open":3,"liq":7,"moves":68,"funding":390,"costs":124,"share":0.79,"medianDays":116,"best":13.1,"worst":-3.8,"months":48,"up":32,"top":[163,85],"bottom":[-45,-94]}
+RES CROSS 30 5 0.05 train {"ret":38.4,"dd":10.7,"n":66,"won":25,"open":5,"liq":14,"moves":124,"funding":375,"costs":217,"share":0.93,"medianDays":56,"best":19.8,"worst":-5.4,"months":48,"up":31,"top":[230,62],"bottom":[-22,-55]}
+RES CROSS 30 5 0.1 train {"ret":23.8,"dd":9.7,"n":38,"won":19,"open":5,"liq":10,"moves":95,"funding":337,"costs":150,"share":0.72,"medianDays":89,"best":7.8,"worst":-5.5,"months":48,"up":33,"top":[100,54],"bottom":[-15,-55]}
+RES CHOSEN {"look":7,"k":3,"enter":0.1}
+RES CHOSEN test {"ret":1.8,"dd":7.9,"n":42,"won":6,"open":3,"liq":3,"moves":11,"funding":47,"costs":99,"share":0.42,"medianDays":16,"best":9.1,"worst":-7.9,"months":24,"up":7,"top":[89,49],"bottom":[-3,-74]}
+RES CHOSEN by year {"y2025":4.5,"y2026":-2.6}
+RES SPLIT train {"funding":538,"costs":334,"price":340,"byExit":{"разница ушла":{"n":103,"pnl":126,"funding":426},"ликвидация":{"n":7,"pnl":414,"funding":107}}}
+RES EXTREMES train [["TRXUSDT","2024-11-12","2024-12-03",328,2,"ликвидация"],["BCHUSDT","2021-03-05","2021-05-05",96,36,"ликвидация"],["XRPUSDT","2023-06-17","2023-07-13",83,2,"ликвидация"],["LTCUSDT","2021-05-01","2021-05-19",-53,9,"ликвидация"],["LTCUSDT","2021-01-01","2021-03-29",45,54,"разница ушла"],["LINKUSDT","2021-01-01","2021-03-03",43,52,"разница ушла"]]
+RES SPLIT test {"funding":47,"costs":99,"price":70,"byExit":{"разница ушла":{"n":39,"pnl":-48,"funding":37},"ликвидация":{"n":3,"pnl":64,"funding":4}}}
+RES EXTREMES test [["FILUSDT","2025-11-07","2025-11-07",89,0,"ликвидация"],["ATOMUSDT","2025-08-03","2025-10-10",-74,4,"ликвидация"],["XTZUSDT","2025-07-13","2025-07-19",49,0,"ликвидация"],["XTZUSDT","2025-11-04","2025-11-15",5,7,"разница ушла"],["LINKUSDT","2025-10-11","2025-10-28",-3,0,"разница ушла"],["ATOMUSDT","2026-06-07","2026-06-18",-3,0,"разница ушла"]]
