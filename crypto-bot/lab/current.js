@@ -11,10 +11,10 @@ const s = r => { const m = new Map(); for (const [t, e] of r.curve) m.set(day(t)
 module.exports = async out => {
   const d = {}; let bad = 0;
   for (const p of ['BTCUSDT', 'ETHUSDT']) {
-    const spot = (await klines(p, '1d', Date.UTC(2020, 11, 1))).filter(x => x.t < C), dp = new Map((await j('https://fapi.binance.com/futures/data/delivery-price?pair=' + p)).map(x => [Math.round(x.deliveryTime / 36e5) * 36e5, +x.deliveryPrice]));
+    const spot = (await klines(p, '1d', Date.UTC(2020, 11, 1))).filter(x => x.t < C), raw = await j('https://fapi.binance.com/futures/data/delivery-price?pair=' + p), dp = new Map(raw.map(x => [day(x.deliveryTime), +x.deliveryPrice])); out('DELIVERY ' + p, [raw.length, raw[0], raw[raw.length - 1]]);
     const fut = (await pool(expiries(2021, 2027).filter(e => e < Date.UTC(2027, 6, 1)), 3, async exp => { const name = p + '_' + day(exp).slice(2).replace(/-/g, ''); try {
       const c = (await j(`https://fapi.binance.com/fapi/v1/klines?symbol=${name}&interval=1d&limit=1000`)).map(cd).filter(x => x.t < C && x.t <= exp); if (!c.length) throw new Error('empty');
-      const h = exp < C ? await get(`/api/v3/klines?symbol=${p}&interval=1h&startTime=${exp - 36e5}&limit=1`) : null, f = { name, exp, settle: dp.get(exp), spotAtExp: h && +h[0][4], c };
+      const h = exp < C ? await get(`/api/v3/klines?symbol=${p}&interval=1h&startTime=${exp - 36e5}&limit=1`) : null, f = { name, exp, settle: dp.get(day(exp)), spotAtExp: h && +h[0][4], c };
       if (h && !f.settle) throw new Error('no delivery price');
       const S = new Map(spot.map(x => [x.t, x.c])); out('DATA ' + name, [c.length, day(c[0].t), day(c[c.length - 1].t), c.filter((x, i) => i && x.t - c[i - 1].t !== D).length, f.settle, f.spotAtExp, 'premium% at 90d', ...[90].map(n => { const t = Math.floor(exp / D) * D - n * D, x = c.find(y => y.t === t); return x ? pc(x.c / S.get(t) - 1) : null; })]);
       return f; } catch (e) { bad++; out('DATA ERR ' + name, e.message); return null; } })).filter(Boolean);
