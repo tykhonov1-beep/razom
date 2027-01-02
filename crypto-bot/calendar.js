@@ -17,15 +17,16 @@ function calendar(data, { which, enter }, from, to) {
   // Yearly return on the position size after all four fills, known at the moment of entry.
   const net = (p, f, t) => { const a = X[p].s.get(t - D), b = f.m.get(t - D); return a && b ? (b.c / a.c - 1 - ROUND) * 365 * D / (f.exp - t) : null; };
   for (const t of [...days].sort((a, b) => a - b)) {
+    const freed = new Set(); // money is released at 08:00 on delivery day, so the next entry waits for the next open
     for (const p of Object.keys(pos)) {
       const x = pos[p], a = X[p].s.get(t), b = x.f.m.get(t); if (!a) continue;
-      if (t + D > x.f.exp) { mark(x, x.f.spotAtExp, x.f.settle); close(p, x.f.exp, 'поставка'); continue; }
+      if (t + D > x.f.exp) { mark(x, x.f.spotAtExp, x.f.settle); close(p, x.f.exp, 'поставка'); freed.add(p); continue; }
       if (!b) continue; mark(x, a.o, b.o);
       const N = x.q * x.S;
       if (x.M < N / 2 || x.M > N * 2) { const q = (N + x.M) / 2 / x.S, c = 2 * Math.abs(q - x.q) * x.S * COST; x.M -= (q - x.q) * x.S + c; x.q = q; costs += c; }
     }
     for (const p of pairs) {
-      if (pos[p]) continue; const a = X[p].s.get(t); if (!a) continue;
+      if (pos[p] || freed.has(p)) continue; const a = X[p].s.get(t); if (!a) continue;
       let live = X[p].fut.filter(f => f.exp >= t + D && f.m.get(t)); if (which === 'near') live = live.slice(0, 1);
       const g = live.map(f => [f, net(p, f, t)]).filter(x => x[1] !== null && x[1] > enter).sort((a, b) => b[1] - a[1])[0]; if (!g) continue;
       const slot = Math.min(cash, equity() / n); if (slot < 10) continue;

@@ -15,3 +15,4 @@ test('calendar: earns the entry premium minus four fills, whatever the price doe
 test('calendar: no trade when the premium does not cover the costs', () => A.strictEqual(calendar(one(() => 100, .005), { which: 'near', enter: 0 }, 0, Infinity).trades.length, 0));
 test('calendar: a squeeze liquidates the short', () => { const d = one(() => 100, .03); d.A.fut[0].c[10].h = 250; A.strictEqual(calendar(d, { which: 'near', enter: 0 }, 0, Infinity).liq, 1); });
 test('calendar: delivery dates', () => A.deepStrictEqual(expiries(2021, 2021).map(t => new Date(t).toISOString().slice(0, 10)), ['2021-03-26', '2021-06-25', '2021-09-24', '2021-12-31']));
+test('calendar: money from a delivery is never used before it arrives', () => { for (const which of ['near', 'best']) for (const p of ['A', 'B']) { const r = calendar({ A: F[p] }, { which, enter: 0 }, 0, Infinity), a = [...r.trades, ...r.open]; for (let i = 1; i < a.length; i++) A.ok(a[i].in >= a[i - 1].out); } });
